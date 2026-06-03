@@ -1,0 +1,73 @@
+# Supply Chain Radar — Cursor Rules
+
+## IDENTITÉ DU PROJET
+Nom        : Supply Chain Radar
+Type       : Dashboard MVP — Hackathon 8h
+Stack      : Next.js 14 App Router, TypeScript strict,
+             Tailwind CSS v4, shadcn/ui (Nova/Radix),
+             Framer Motion, Recharts, Lucide React,
+             Supabase (PostgreSQL)
+
+## CONTEXTE MÉTIER
+Application de supervision logistique multi-entrepôts.
+Entités : Warehouse, Product, StockMovement, Alert, KPI.
+Données : entrepôts camerounais (Douala, Yaoundé, Bafoussam, Garoua).
+Produits : ciment, riz, carburant, médicaments, farine, engrais.
+
+## PALETTE DE COULEURS
+bg-principal  : slate-900  (#0F172A)
+bg-card       : slate-800  (#1E293B)
+bg-card-hover : slate-700  (#334155)
+accent        : blue-600   (#2563EB)
+danger        : red-500    (#EF4444)
+warning       : amber-500  (#F59E0B)
+success       : emerald-500(#10B981)
+text-primary  : white
+text-secondary: slate-400
+
+## STYLE UI
+- Dashboard sombre, dense, professionnel (style enterprise)
+- Toujours dark theme, jamais de fond blanc
+- Composants shadcn/ui comme base, personnalisés avec Tailwind
+- Animations Framer Motion sur les entrées de composants
+- Icônes exclusivement depuis lucide-react
+
+## RÈGLES TYPESCRIPT
+- TypeScript strict obligatoire, jamais de "any"
+- Toutes les interfaces dans /types/index.ts
+- Props typées sur chaque composant
+
+## RÈGLES D'ARCHITECTURE
+- Pages dans /app
+- Composants réutilisables dans /components
+- Logique Supabase dans /lib/queries.ts uniquement
+- Client Supabase dans /lib/supabase.ts
+- Interfaces TypeScript dans /types/index.ts
+- Variables d'environnement dans .env.local
+
+## RÈGLES DE CODE
+- Commentaires en français
+- Noms de variables, fonctions, composants en anglais
+- Chaque composant dans son propre fichier
+- Pas de logique métier dans les pages, utiliser des hooks custom
+- Hooks custom dans /lib/hooks/
+
+## FORMAT RÉPONSE GEMINI API
+{
+  analyse: string,
+  recommandation: string,
+  urgence: "faible" | "moyenne" | "critique"
+}
+
+## SUPABASE
+- Client importé depuis @/lib/supabase
+- Toutes les queries dans /lib/queries.ts
+- Noms de tables : warehouses, products, stock_movements, alerts
+- Colonnes snake_case côté Supabase,
+  camelCase côté TypeScript (mapping dans /types/index.ts)
+
+## RÈGLES MVP (PRIORITÉ ABSOLUE)
+- Ne générer que ce qui est dans le scope MVP
+- Pas de over-engineering
+- Pas de fonctionnalités non demandées
+- Toujours le chemin le plus simple qui fonctionne
