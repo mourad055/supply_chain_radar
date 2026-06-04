@@ -14,23 +14,42 @@ Entités : Warehouse, Product, StockMovement, Alert, KPI.
 Données : entrepôts camerounais (Douala, Yaoundé, Bafoussam, Garoua).
 Produits : ciment, riz, carburant, médicaments, farine, engrais.
 
-## PALETTE DE COULEURS
-bg-principal  : slate-900  (#0F172A)
-bg-card       : slate-800  (#1E293B)
-bg-card-hover : slate-700  (#334155)
-accent        : blue-600   (#2563EB)
-danger        : red-500    (#EF4444)
-warning       : amber-500  (#F59E0B)
-success       : emerald-500(#10B981)
-text-primary  : white
-text-secondary: slate-400
+## SYSTÈME DE THÈME (clair par défaut + sombre)
+- THÈME CLAIR PAR DÉFAUT. Thème sombre via la classe `dark` sur <html>.
+- JAMAIS de couleur Tailwind en dur (slate-*, blue-*, text-white, etc.).
+  TOUJOURS passer par les design tokens sémantiques (utilitaires Tailwind v4).
+- Tokens définis dans app/globals.css (:root clair + .dark sombre) :
+  background, foreground, card, card-foreground, muted, muted-foreground,
+  border, input, ring, primary, primary-foreground, success, warning,
+  danger, accent.
+- Utilitaires associés : bg-background, text-foreground, bg-card,
+  border-border, bg-muted, text-muted-foreground, bg-primary,
+  text-primary-foreground, text-primary, ring-ring, bg-success/warning/
+  danger/accent (+ /15 pour les fonds teintés).
+- Boutons à fond coloré clair (bg-danger / bg-accent) : utiliser
+  `text-background` (foreground auto clair/sombre) pour le contraste AA.
+- Bascule : composant ThemeToggle (navbar) + script anti-FOUC inline (layout)
+  + persistance localStorage + respect de prefers-color-scheme.
+
+## IDENTITÉ COULEUR (logique métier)
+- Marque / primary             : émeraude (emerald)
+- Stock entrant / OK / nominal : success (vert/émeraude)
+- Stock sortant / critique     : danger (rouge)
+- Attention / seuil bas/moyen  : warning (ambre)
+- Info / IA / prédictions      : accent (indigo)
 
 ## STYLE UI
-- Dashboard sombre, dense, professionnel (style enterprise)
-- Toujours dark theme, jamais de fond blanc
-- Composants shadcn/ui comme base, personnalisés avec Tailwind
-- Animations Framer Motion sur les entrées de composants
-- Icônes exclusivement depuis lucide-react
+- Interface aérée, premium, professionnelle (réf. dashboards logistiques).
+- Cartes : bg-card, border-border, ombre légère en clair, hover (élévation).
+- Composants shadcn/ui comme base, personnalisés avec Tailwind via tokens.
+- Animations Framer Motion subtiles (stagger, count-up, hover, transitions de
+  page), désactivées si prefers-reduced-motion (MotionConfig reducedMotion).
+- Recharts : couleurs lues depuis les tokens (useThemeColors), dégradés,
+  tooltips stylés, adaptés clair ET sombre.
+- Illustrations SVG dans /public/illustrations (hero, login, états vides, logo)
+  via next/image. EmptyState pour les listes vides.
+- Icônes exclusivement depuis lucide-react.
+- Contraste WCAG AA respecté dans les deux thèmes.
 
 ## RÈGLES TYPESCRIPT
 - TypeScript strict obligatoire, jamais de "any"
@@ -71,3 +90,7 @@ text-secondary: slate-400
 - Pas de over-engineering
 - Pas de fonctionnalités non demandées
 - Toujours le chemin le plus simple qui fonctionne
+
+## NE PAS TOUCHER (logique métier)
+- Hooks /lib/hooks/*, requêtes /lib/queries.ts, routes /app/api/*,
+  mapping /types/index.ts : présentation uniquement lors des refontes UI.

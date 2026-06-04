@@ -1,26 +1,266 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   FleetYu — design tokens (clair par défaut + .dark)
+   ============================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --bg-app: #f9fafb;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f9fafb;
+  --bg-input: #f3f4f6;
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-light: #ecfdf5;
+  --accent-text: #065f46;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  --border: #e5e7eb;
+  --border-light: #f3f4f6;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg-app: #030712;
+  --bg-card: #0f172a;
+  --bg-card-hover: #1e293b;
+  --bg-input: #1e293b;
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --accent-light: #064e3b;
+  --accent-text: #6ee7b7;
+  --text-primary: #f9fafb;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --border: #1f2937;
+  --border-light: #111827;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 4px 6px rgba(0, 0, 0, 0.4);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    *,
+    *::before,
+    *::after {
+      transition-property: background-color, border-color, color, fill, stroke;
+      transition-duration: 150ms;
+      transition-timing-function: ease;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ============================================================
+   Radar 3D + carte Cameroun (scoped)
+   ============================================================ */
+
+@import "leaflet/dist/leaflet.css";
+
+.radar-leaflet-map.leaflet-container,
+.leaflet-container.radar-leaflet-map {
+  background: #020b18 !important;
+  height: 100% !important;
+  width: 100% !important;
+  z-index: 0;
+}
+
+.dark .radar-leaflet-map.leaflet-container {
+  background: #020b18 !important;
+}
+
+/* Tailwind preflight casse les tuiles Leaflet (img max-width: 100%) */
+.leaflet-container img,
+.leaflet-container img.leaflet-tile,
+.leaflet-tile-pane img {
+  max-width: none !important;
+  max-height: none !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+.leaflet-pane,
+.leaflet-tile-pane,
+.leaflet-overlay-pane {
+  z-index: auto;
+}
+
+.radar-popup-dark .leaflet-popup-content-wrapper {
+  background: #0f2744;
+  border: 1px solid rgba(14, 165, 233, 0.4);
+  border-radius: 12px;
+  color: white;
+  box-shadow: 0 0 20px rgba(14, 165, 233, 0.2);
+}
+
+.radar-popup-dark .leaflet-popup-tip {
+  background: #0f2744;
+}
+
+.radar-popup-dark .leaflet-popup-content {
+  margin: 12px 16px;
+  color: white;
+}
+
+.radar-popup-light .leaflet-popup-content-wrapper {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  color: #111827;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.radar-popup-light .leaflet-popup-tip {
+  background: white;
+}
+
+.radar-popup-light .leaflet-popup-content {
+  margin: 12px 16px;
+  color: #111827;
+}
+
+@keyframes radarPulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.2;
+  }
+  100% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+}
+
+@keyframes radarSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.radar-stars-panel {
+  background-image:
+    radial-gradient(
+      1px 1px at 15% 25%,
+      rgba(255, 255, 255, 0.45) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 75% 15%,
+      rgba(255, 255, 255, 0.35) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 45% 80%,
+      rgba(255, 255, 255, 0.3) 0%,
+      transparent 100%
+    );
+}
+
+.radar-leaflet-map.leaflet-container {
+  z-index: 0;
+  font-family: inherit;
+}
+
+.radar-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radar-marker-pulse {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid;
+  animation: radarPulse 2s ease-in-out infinite;
+}
+
+.radar-marker-dot {
+  position: relative;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.radar-marker-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.radar-canvas-fade {
+  opacity: 0;
+  transition: opacity 0.45s ease-out;
+}
+
+.radar-canvas-visible {
+  opacity: 1;
+}
+
+.radar-leaflet-map .leaflet-tile-pane {
+  filter: saturate(1.08) contrast(1.05);
+}
+
+.dark .radar-leaflet-map .leaflet-tile-pane {
+  filter: saturate(1.12) contrast(1.08) brightness(1.05);
+}
+
+.stars-bg {
+  background-image:
+    radial-gradient(
+      1px 1px at 10% 20%,
+      rgba(255, 255, 255, 0.6) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 30% 60%,
+      rgba(255, 255, 255, 0.4) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 70% 15%,
+      rgba(255, 255, 255, 0.5) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 85% 75%,
+      rgba(255, 255, 255, 0.3) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 50% 90%,
+      rgba(255, 255, 255, 0.5) 0%,
+      transparent 100%
+    );
 }

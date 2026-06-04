@@ -1,0 +1,37 @@
+<svg width="600" height="800" viewBox="0 0 600 800" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visuel logistique Supply Chain Radar">
+  <defs>
+    <linearGradient id="loginBg" x1="0" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#064e3b"/>
+      <stop offset="0.5" stop-color="#047857"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <radialGradient id="loginGlow" cx="0.7" cy="0.25" r="0.6">
+      <stop stop-color="#34d399" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#loginBg)"/>
+  <rect width="600" height="800" fill="url(#loginGlow)"/>
+
+  <!-- grille radar -->
+  <g opacity="0.18" stroke="#ecfdf5" stroke-width="1.5" fill="none">
+    <circle cx="300" cy="300" r="80"/>
+    <circle cx="300" cy="300" r="150"/>
+    <circle cx="300" cy="300" r="220"/>
+    <line x1="80" y1="300" x2="520" y2="300"/>
+    <line x1="300" y1="80" x2="300" y2="520"/>
+  </g>
+  <path d="M300 300 L300 110 A190 190 0 0 1 460 230 Z" fill="#a7f3d0" opacity="0.18"/>
+  <circle cx="300" cy="300" r="6" fill="#ecfdf5"/>
+
+  <!-- conteneurs -->
+  <g>
+    <rect x="150" y="560" width="120" height="80" rx="6" fill="#34d399"/>
+    <rect x="150" y="560" width="120" height="18" fill="#10b981"/>
+    <rect x="280" y="560" width="120" height="80" rx="6" fill="#fbbf24"/>
+    <rect x="280" y="560" width="120" height="18" fill="#f59e0b"/>
+    <rect x="215" y="470" width="120" height="80" rx="6" fill="#818cf8"/>
+    <rect x="215" y="470" width="120" height="18" fill="#6366f1"/>
+  </g>
+  <rect x="110" y="650" width="380" height="6" rx="3" fill="#ecfdf5" opacity="0.3"/>
+</svg>

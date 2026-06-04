@@ -1,0 +1,53 @@
+<svg width="900" height="320" viewBox="0 0 900 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration d'un entrepôt logistique avec conteneurs et camion">
+  <defs>
+    <linearGradient id="heroBg" x1="0" y1="0" x2="900" y2="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#065f46"/>
+      <stop offset="0.55" stop-color="#047857"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="heroGlow" x1="450" y1="0" x2="450" y2="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34d399" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="320" rx="24" fill="url(#heroBg)"/>
+  <circle cx="730" cy="70" r="180" fill="url(#heroGlow)"/>
+  <circle cx="120" cy="40" r="6" fill="#a7f3d0" opacity="0.7"/>
+  <circle cx="180" cy="80" r="4" fill="#a7f3d0" opacity="0.5"/>
+  <circle cx="820" cy="240" r="5" fill="#a7f3d0" opacity="0.5"/>
+
+  <!-- sol -->
+  <rect x="40" y="250" width="820" height="6" rx="3" fill="#ecfdf5" opacity="0.25"/>
+
+  <!-- entrepôt -->
+  <g>
+    <rect x="80" y="120" width="300" height="130" rx="6" fill="#ecfdf5" opacity="0.95"/>
+    <path d="M70 120 L230 60 L390 120 Z" fill="#d1fae5"/>
+    <rect x="110" y="160" width="50" height="90" rx="3" fill="#10b981"/>
+    <rect x="175" y="160" width="50" height="90" rx="3" fill="#34d399"/>
+    <rect x="240" y="160" width="50" height="90" rx="3" fill="#10b981"/>
+    <rect x="305" y="160" width="50" height="90" rx="3" fill="#34d399"/>
+    <rect x="110" y="160" width="245" height="14" fill="#047857" opacity="0.5"/>
+  </g>
+
+  <!-- conteneurs empilés -->
+  <g>
+    <rect x="470" y="190" width="90" height="60" rx="4" fill="#fbbf24"/>
+    <rect x="470" y="190" width="90" height="14" fill="#f59e0b"/>
+    <rect x="565" y="190" width="90" height="60" rx="4" fill="#818cf8"/>
+    <rect x="565" y="190" width="90" height="14" fill="#6366f1"/>
+    <rect x="517" y="128" width="90" height="60" rx="4" fill="#34d399"/>
+    <rect x="517" y="128" width="90" height="14" fill="#10b981"/>
+  </g>
+
+  <!-- camion -->
+  <g>
+    <rect x="680" y="170" width="120" height="70" rx="6" fill="#ecfdf5"/>
+    <rect x="800" y="195" width="55" height="45" rx="6" fill="#d1fae5"/>
+    <rect x="812" y="205" width="34" height="22" rx="3" fill="#0f766e"/>
+    <circle cx="715" cy="248" r="16" fill="#0f172a"/>
+    <circle cx="715" cy="248" r="6" fill="#94a3b8"/>
+    <circle cx="828" cy="248" r="16" fill="#0f172a"/>
+    <circle cx="828" cy="248" r="6" fill="#94a3b8"/>
+  </g>
+</svg>

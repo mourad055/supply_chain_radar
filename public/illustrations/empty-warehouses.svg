@@ -1,0 +1,11 @@
+<svg width="220" height="170" viewBox="0 0 220 170" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aucun entrepôt">
+  <g stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M40 80 L110 45 L180 80 V135 H40 Z"/>
+    <path d="M40 80 H180" opacity="0.5"/>
+    <rect x="70" y="100" width="30" height="35" rx="2"/>
+    <rect x="120" y="100" width="30" height="35" rx="2"/>
+  </g>
+  <circle cx="110" cy="45" r="6" fill="#10b981"/>
+  <circle cx="180" cy="40" r="14" fill="#10b981" fill-opacity="0.15"/>
+  <path d="M174 40 H186 M180 34 V46" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+</svg>
