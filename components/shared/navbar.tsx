@@ -21,11 +21,14 @@ import {
   Sparkles,
   Truck,
   Radar,
+  Bot,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ScrLogo } from "@/components/shared/scr-logo"
 import { useAuth } from "@/lib/hooks/useAuth"
 import { useAlerts } from "@/lib/hooks/useSupabase"
+import { useNotifications } from "@/lib/hooks/useNotifications"
+import { getSupplyChainAgent } from "@/lib/agent/supply-chain-agent"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { useOnlineStatus } from "@/lib/offline-cache"
 import type { Role } from "@/types"
@@ -57,6 +60,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/orders", label: "Commandes", icon: ShoppingCart },
   { href: "/suppliers", label: "Fournisseurs", icon: Truck },
   { href: "/ai-showcase", label: "Intelligence", icon: Sparkles },
+  { href: "/agent-log", label: "Agent IA", icon: Bot },
   {
     href: "/alerts",
     label: "Alertes",
@@ -95,6 +99,7 @@ interface NavLinkProps {
   showLabel?: boolean
   onNavigate?: () => void
   className?: string
+  agentLive?: boolean
 }
 
 function NavLink({
@@ -104,6 +109,7 @@ function NavLink({
   showLabel = true,
   onNavigate,
   className,
+  agentLive = false,
 }: NavLinkProps) {
   const isActive = isNavActive(pathname, item.href)
   const Icon = item.icon
@@ -128,6 +134,15 @@ function NavLink({
       {item.badge ? (
         <span className="rounded-full bg-cyan-500/20 px-1.5 text-[10px] font-medium text-cyan-500 dark:text-cyan-400">
           {item.badge}
+        </span>
+      ) : null}
+      {item.href === "/agent-log" && agentLive ? (
+        <span className="relative inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="relative flex h-1.5 w-1.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          </span>
+          LIVE
         </span>
       ) : null}
       {item.href === "/ai-showcase" && showLabel ? (
@@ -160,8 +175,24 @@ export function Navbar() {
   const [moreNavOpen, setMoreNavOpen] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [notifOpen, setNotifOpen] = useState(false)
   const profileRef = useRef<HTMLDivElement>(null)
   const moreNavRef = useRef<HTMLDivElement>(null)
+  const notifRef = useRef<HTMLDivElement>(null)
+
+  const { notifications, unreadCount, markAsRead, markAllAsRead } =
+    useNotifications(10)
+  const [agentStatus, setAgentStatus] = useState<
+    "running" | "idle" | "analyzing"
+  >("idle")
+
+  useEffect(() => {
+    const agent = getSupplyChainAgent()
+    const tick = () => setAgentStatus(agent.getStatus())
+    tick()
+    const id = setInterval(tick, 4000)
+    return () => clearInterval(id)
+  }, [])
 
   const alertCount = alerts.length
   const online = useOnlineStatus()
@@ -184,12 +215,15 @@ export function Navbar() {
       if (moreNavRef.current && !moreNavRef.current.contains(target)) {
         setMoreNavOpen(false)
       }
+      if (notifRef.current && !notifRef.current.contains(target)) {
+        setNotifOpen(false)
+      }
     }
-    if (profileOpen || moreNavOpen) {
+    if (profileOpen || moreNavOpen || notifOpen) {
       document.addEventListener("mousedown", onDocClick)
     }
     return () => document.removeEventListener("mousedown", onDocClick)
-  }, [profileOpen, moreNavOpen])
+  }, [profileOpen, moreNavOpen, notifOpen])
 
   useEffect(() => {
     setMoreNavOpen(false)
@@ -234,6 +268,12 @@ export function Navbar() {
               >
                 <Menu className="h-4 w-4" />
                 <span>Plus</span>
+                {agentStatus === "running" ? (
+                  <span className="relative ml-0.5 flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  </span>
+                ) : null}
                 <ChevronDown
                   className={cn(
                     "h-3.5 w-3.5 text-gray-400 transition-transform",
@@ -271,6 +311,16 @@ export function Navbar() {
                         >
                           <Icon className="h-4 w-4 shrink-0" />
                           <span className="flex-1">{item.label}</span>
+                          {item.href === "/agent-log" &&
+                          agentStatus === "running" ? (
+                            <span className="relative inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600">
+                              <span className="relative flex h-1.5 w-1.5">
+                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                              </span>
+                              LIVE
+                            </span>
+                          ) : null}
                           {item.href === "/ai-showcase" ? (
                             <span className="rounded-full bg-purple-100 px-1.5 py-0.5 text-[10px] font-medium text-purple-700 dark:bg-purple-950 dark:text-purple-300">
                               4
@@ -307,6 +357,92 @@ export function Navbar() {
           >
             <Search className="h-[18px] w-[18px]" />
           </button>
+
+          <div className="relative" ref={notifRef}>
+            <button
+              type="button"
+              onClick={() => setNotifOpen((o) => !o)}
+              className={cn(navActionIconClass, "relative")}
+              aria-label="Notifications"
+              aria-expanded={notifOpen}
+            >
+              <Bell className="h-[18px] w-[18px]" />
+              {unreadCount > 0 ? (
+                <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-medium text-white ring-2 ring-white dark:ring-gray-900">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              ) : null}
+            </button>
+
+            <AnimatePresence>
+              {notifOpen ? (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl ring-1 ring-gray-100 dark:border-gray-800 dark:bg-gray-900 dark:ring-gray-800"
+                >
+                  <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-gray-800">
+                    <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                      Notifications
+                    </p>
+                    {unreadCount > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => void markAllAsRead()}
+                        className="text-xs text-emerald-600 hover:underline"
+                      >
+                        Tout marquer lu
+                      </button>
+                    ) : null}
+                  </div>
+                  <ul className="max-h-72 overflow-y-auto">
+                    <AnimatePresence initial={false}>
+                      {notifications.length === 0 ? (
+                        <li className="px-4 py-6 text-center text-xs text-gray-400">
+                          Aucune notification
+                        </li>
+                      ) : (
+                        notifications.map((n) => (
+                          <motion.li
+                            key={n.id}
+                            initial={{ opacity: 0, y: -6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0 }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => void markAsRead(n.id)}
+                              className={cn(
+                                "w-full px-4 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800",
+                                !n.read && "bg-blue-50/80 dark:bg-blue-950/30"
+                              )}
+                            >
+                              <p className="text-sm font-medium text-gray-900 dark:text-white">
+                                {n.title}
+                              </p>
+                              <p className="text-xs text-gray-500 line-clamp-2">
+                                {n.message}
+                              </p>
+                            </button>
+                          </motion.li>
+                        ))
+                      )}
+                    </AnimatePresence>
+                  </ul>
+                  <div className="border-t border-gray-100 px-4 py-2 dark:border-gray-800">
+                    <Link
+                      href="/notifications"
+                      onClick={() => setNotifOpen(false)}
+                      className="text-xs font-medium text-emerald-600 hover:text-emerald-700"
+                    >
+                      Voir toutes les notifications
+                    </Link>
+                  </div>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </div>
 
           {!online ? (
             <span
@@ -465,6 +601,15 @@ export function Navbar() {
                     {item.badge ? (
                       <span className="rounded-full bg-cyan-500/20 px-1.5 text-[10px] font-medium text-cyan-500">
                         {item.badge}
+                      </span>
+                    ) : null}
+                    {item.href === "/agent-log" && agentStatus === "running" ? (
+                      <span className="relative inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600">
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        </span>
+                        LIVE
                       </span>
                     ) : null}
                     {item.href === "/ai-showcase" ? (

@@ -7,10 +7,12 @@ import {
   type ProductData,
 } from "@/lib/predict-service"
 import { getProducts, getWarehouses, getMovementsSince } from "@/lib/queries"
-import { getOrders, createAutoOrder } from "@/lib/order-service"
+import { getOrders } from "@/lib/order-service"
+import { hasPendingTransferOrOrder } from "@/lib/smart-order-service"
 
 export type AgentDecisionType =
   | "auto_order"
+  | "auto_transfer"
   | "escalate_alert"
   | "rebalance_stock"
   | "notify_manager"
@@ -123,25 +125,72 @@ export class SupplyChainAgent {
           pred.daysUntilStockout !== Infinity &&
           pred.confidenceScore >= 60
         ) {
-          const pending = await this.hasPendingOrder(product.id)
+          const pending =
+            (await this.hasPendingOrder(product.id)) ||
+            (await hasPendingTransferOrOrder(product.id))
           if (!pending) {
-            const result = await createAutoOrder(
-              product.id,
-              product.warehouseId
-            )
-            const decision: AgentDecision = {
-              type: "auto_order",
-              productId: product.id,
-              warehouseId: product.warehouseId,
-              reasoning: `Rupture dans ${pred.daysUntilStockout}j — commande automatique.`,
-              confidence: pred.confidenceScore,
-              action: result.success
-                ? `Commande auto créée pour ${product.name}`
-                : result.message,
-              executed: result.success,
+            try {
+              const analyzeRes = await fetch("/api/smart-order/analyze", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  productId: product.id,
+                  warehouseId: product.warehouseId,
+                }),
+              })
+              const analyzeJson = (await analyzeRes.json()) as {
+                success: boolean
+                data?: {
+                  type: string
+                  autoExecute: boolean
+                  reasoning: string
+                  savingsXAF: number
+                  fromWarehouseName?: string
+                }
+              }
+
+              if (analyzeJson.success && analyzeJson.data) {
+                const smart = analyzeJson.data
+                if (smart.type === "transfer" || smart.type === "supplier_order") {
+                  let executed = false
+                  let actionMsg = smart.reasoning
+
+                  if (smart.autoExecute) {
+                    const execRes = await fetch("/api/smart-order/execute", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ decision: analyzeJson.data }),
+                    })
+                    const execJson = (await execRes.json()) as {
+                      success: boolean
+                      data?: { message: string }
+                    }
+                    executed = execJson.success
+                    actionMsg = execJson.data?.message ?? actionMsg
+                  }
+
+                  const decisionType: AgentDecisionType =
+                    smart.type === "transfer" ? "auto_transfer" : "auto_order"
+
+                  const decision: AgentDecision = {
+                    type: decisionType,
+                    productId: product.id,
+                    warehouseId: product.warehouseId,
+                    reasoning:
+                      smart.type === "transfer"
+                        ? `Transfert interne détecté — économie ${smart.savingsXAF.toLocaleString("fr-FR")} XAF vs commande externe. ${smart.reasoning}`
+                        : smart.reasoning,
+                    confidence: pred.confidenceScore,
+                    action: actionMsg,
+                    executed,
+                  }
+                  decisions.push(decision)
+                  await this.logDecision(decision)
+                }
+              }
+            } catch {
+              // API smart-order indisponible
             }
-            decisions.push(decision)
-            await this.logDecision(decision)
           }
         }
 
@@ -180,6 +229,43 @@ export class SupplyChainAgent {
               await this.logDecision(decision)
             }
           }
+        }
+      }
+
+      const warehouseFills = warehouses.map((w) => ({
+        warehouse: w,
+        fill:
+          w.capacity > 0 ? (w.currentStock / w.capacity) * 100 : 0,
+      }))
+      const overloaded = warehouseFills.filter((w) => w.fill > 90)
+      const underloaded = warehouseFills.filter((w) => w.fill < 30)
+
+      if (overloaded.length > 0 && underloaded.length > 0) {
+        const high = overloaded[0]
+        const low = underloaded[0]
+        const highProducts = products.filter(
+          (p) => p.warehouseId === high.warehouse.id
+        )
+        const lowNames = new Set(
+          products
+            .filter((p) => p.warehouseId === low.warehouse.id)
+            .map((p) => p.name.toLowerCase())
+        )
+        const common = highProducts.find((p) =>
+          lowNames.has(p.name.toLowerCase())
+        )
+        if (common) {
+          const decision: AgentDecision = {
+            type: "rebalance_stock",
+            productId: common.id,
+            warehouseId: low.warehouse.id,
+            reasoning: `Rééquilibrage suggéré : ${high.warehouse.name} (${Math.round(high.fill)}%) → ${low.warehouse.name} (${Math.round(low.fill)}%). Produit commun : ${common.name}.`,
+            confidence: 72,
+            action: `Transfert préventif suggéré pour ${common.name}`,
+            executed: false,
+          }
+          decisions.push(decision)
+          await this.logDecision(decision)
         }
       }
 

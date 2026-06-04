@@ -17,6 +17,7 @@ import { HeroBanner } from "@/components/dashboard/hero-banner"
 import { NetworkOverview } from "@/components/dashboard/network-overview"
 import { CriticalPredictions } from "@/components/dashboard/critical-predictions"
 import { AgentPanel } from "@/components/dashboard/agent-panel"
+import { SmartAlertsPanel } from "@/components/dashboard/smart-alerts-panel"
 import { GlobalReportButton } from "@/components/dashboard/global-report-button"
 import { AIPredictCard } from "@/components/dashboard/ai-predict-card"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
@@ -249,6 +250,8 @@ export default function DashboardPage() {
       )}
 
       <HeroBanner availabilityRate={kpis?.fillRate} />
+
+      <SmartAlertsPanel />
 
       <CriticalPredictions />
 

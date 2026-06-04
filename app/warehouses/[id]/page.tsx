@@ -55,6 +55,7 @@ import type {
   Warehouse,
 } from "@/types"
 import { USER_MSG, logError } from "@/lib/user-errors"
+import { WarehouseSmartActions } from "@/components/warehouses/warehouse-smart-actions"
 
 const STATUS_LABEL: Record<Warehouse["status"], string> = {
   nominal: "Nominal",
@@ -397,6 +398,8 @@ export default function WarehouseDetailPage() {
           </div>
         </CardContent>
       </Card>
+
+      <WarehouseSmartActions warehouseId={id} products={products} />
 
       {/* Résultat analyse IA */}
       {analysisError ? (

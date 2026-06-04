@@ -22,6 +22,12 @@ function DecisionIcon({ type }: { type: AgentDecision["type"] }) {
           <ShoppingCart className="h-4 w-4" />
         </span>
       )
+    case "auto_transfer":
+      return (
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-100 text-cyan-600">
+          <ArrowLeftRight className="h-4 w-4" />
+        </span>
+      )
     case "escalate_alert":
       return (
         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-100 text-red-600">

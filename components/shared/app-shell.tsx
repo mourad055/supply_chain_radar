@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation"
 import { motion } from "framer-motion"
 import { Navbar } from "@/components/shared/navbar"
 import { Chatbot } from "@/components/chat/chatbot"
+import { StockSimulator } from "@/components/demo/stock-simulator"
 import { getCacheTimestamp, useOnlineStatus } from "@/lib/offline-cache"
 
 function OfflineBanner() {
@@ -51,6 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </motion.main>
       )}
       <Chatbot />
+      <StockSimulator />
     </div>
   )
 }

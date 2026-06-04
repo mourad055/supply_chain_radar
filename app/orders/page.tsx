@@ -8,6 +8,11 @@ import toast from "react-hot-toast"
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
 import { SidePanel } from "@/components/shared/side-panel"
 import { CreateOrderModal } from "@/components/orders/create-order-modal"
+import {
+  SmartDecisionsHistory,
+  TransfersTab,
+} from "@/components/orders/orders-smart-sections"
+import { useAuth } from "@/lib/hooks/useAuth"
 import { USER_MSG, logError } from "@/lib/user-errors"
 import { getOrders, updateOrderStatus } from "@/lib/order-service"
 import { useProducts } from "@/lib/hooks/useSupabase"
@@ -48,12 +53,18 @@ function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("fr-FR")
 }
 
+type PageView = "orders" | "transfers"
+
 export default function OrdersPage() {
+  const { profile } = useAuth()
   const { data: products } = useProducts()
   const [orders, setOrders] = useState<PurchaseOrder[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [pageView, setPageView] = useState<PageView>("orders")
   const [tab, setTab] = useState<OrderStatus | "all">("all")
+  const canManage =
+    profile?.role === "admin" || profile?.role === "manager"
   const [detail, setDetail] = useState<PurchaseOrder | null>(null)
   const [updating, setUpdating] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
@@ -276,12 +287,45 @@ export default function OrdersPage() {
         ))}
       </div>
 
+      <SmartDecisionsHistory />
+
       {error ? (
         <div className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-600/20">
           {error}
         </div>
       ) : null}
 
+      <div className="flex flex-wrap gap-2 border-b border-gray-100 pb-2 dark:border-gray-800">
+        <button
+          type="button"
+          onClick={() => setPageView("orders")}
+          className={cn(
+            "rounded-lg px-4 py-2 text-sm font-medium",
+            pageView === "orders"
+              ? "bg-emerald-600 text-white"
+              : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+          )}
+        >
+          Commandes
+        </button>
+        <button
+          type="button"
+          onClick={() => setPageView("transfers")}
+          className={cn(
+            "rounded-lg px-4 py-2 text-sm font-medium",
+            pageView === "transfers"
+              ? "bg-emerald-600 text-white"
+              : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+          )}
+        >
+          Transferts
+        </button>
+      </div>
+
+      {pageView === "transfers" ? (
+        <TransfersTab canManage={canManage} />
+      ) : (
+        <>
       <div className="flex flex-wrap gap-2">
         {STATUS_TABS.map((t) => (
           <button
@@ -313,6 +357,8 @@ export default function OrdersPage() {
         getRowKey={(row) => row.id}
         emptyMessage="Aucune commande pour le moment."
       />
+        </>
+      )}
 
       <SidePanel
         isOpen={detail !== null}

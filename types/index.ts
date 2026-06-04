@@ -301,3 +301,99 @@ export interface ApiResult<T> {
   data: T | null
   message: string
 }
+
+// ----- Commandes intelligentes v6.0 -----
+
+export type SmartOrderDecisionType = "transfer" | "supplier_order" | "none"
+export type SmartOrderUrgency = "critique" | "warning"
+
+export interface SmartOrderDecision {
+  type: SmartOrderDecisionType
+  productId: number
+  productName: string
+  fromWarehouseId?: number
+  fromWarehouseName?: string
+  toWarehouseId: number
+  toWarehouseName: string
+  quantity: number
+  estimatedCostXAF: number
+  savingsXAF: number
+  urgency: SmartOrderUrgency
+  reasoning: string
+  confidenceScore: number
+  autoExecute: boolean
+  supplierId?: number
+  supplierName?: string
+  transferAvailable: boolean
+  supplierCostXAF?: number
+  transferCostXAF?: number
+}
+
+export type TransferStatus =
+  | "pending"
+  | "approved"
+  | "in_transit"
+  | "delivered"
+  | "cancelled"
+
+export type TransferTrigger = "manual" | "agent" | "predict"
+
+export interface StockTransfer {
+  id: number
+  productId: number
+  productName?: string
+  fromWarehouseId: number
+  fromWarehouseName?: string
+  toWarehouseId: number
+  toWarehouseName?: string
+  quantity: number
+  status: TransferStatus
+  triggeredBy: TransferTrigger
+  aiReasoning: string | null
+  requestedAt: string
+  approvedAt: string | null
+  deliveredAt: string | null
+}
+
+export type NotificationType =
+  | "auto_order"
+  | "auto_transfer"
+  | "stock_critical"
+  | "order_delivered"
+  | "agent_decision"
+  | "transfer_approved"
+
+export interface AppNotification {
+  id: number
+  userId: string | null
+  type: NotificationType
+  title: string
+  message: string
+  metadata: Record<string, unknown> | null
+  read: boolean
+  createdAt: string
+}
+
+export interface SmartOrderHistoryEntry {
+  id: number
+  type: string
+  productId: number | null
+  productName?: string
+  warehouseId: number | null
+  warehouseName?: string
+  reasoning: string
+  confidence: number
+  action: string
+  executed: boolean
+  savingsXaf: number
+  transferId: number | null
+  orderId: number | null
+  createdAt: string
+}
+
+export interface ExecuteDecisionResult {
+  success: boolean
+  type: SmartOrderDecisionType
+  id?: number
+  message: string
+}
