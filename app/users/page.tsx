@@ -26,19 +26,14 @@ import { useAuth } from "@/lib/hooks/useAuth"
 import { useWarehouses } from "@/lib/hooks/useSupabase"
 import { getUsers, updateUserRole, assignUserWarehouse } from "@/lib/queries"
 import { invalidateCache } from "@/lib/cache"
+import { getHomeForRole, ROLE_LABEL } from "@/lib/rbac"
 import { USER_MSG, logError } from "@/lib/user-errors"
 import type { UserProfile, Role, ApiResult } from "@/types"
 
-const ROLE_LABEL: Record<Role, string> = {
-  admin: "Admin",
-  manager: "Manager",
-  operator: "Opérateur",
-}
-
 const ROLE_BADGE: Record<Role, string> = {
-  admin: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20",
-  manager: "bg-blue-50 text-blue-700 ring-1 ring-blue-600/20",
-  operator: "bg-gray-50 text-gray-600 ring-1 ring-gray-400/20",
+  admin: "bg-primary/10 text-primary ring-1 ring-primary/20",
+  manager: "bg-foreground/90 text-background ring-1 ring-foreground/10",
+  operator: "bg-muted text-muted-foreground ring-1 ring-border",
 }
 
 function formatDate(iso: string): string {
@@ -67,7 +62,7 @@ export default function UsersPage() {
 
   useEffect(() => {
     if (!authLoading && profile && profile.role !== "admin") {
-      router.replace("/dashboard")
+      router.replace(getHomeForRole(profile.role))
     }
   }, [authLoading, profile, router])
 
@@ -187,28 +182,35 @@ export default function UsersPage() {
 
   if (authLoading || (profile && profile.role !== "admin")) {
     return (
-      <div className="flex items-center justify-center py-20 text-gray-500">
+      <div className="flex items-center justify-center py-20 text-muted-foreground">
         <Loader2 className="h-6 w-6 animate-spin" />
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="scr-page">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950">
-            <Users className="h-6 w-6 text-emerald-600" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+            <Users className="h-6 w-6 text-primary" />
           </span>
           <div>
-            <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">Gestion des utilisateurs</h1>
-            <p className="text-sm text-gray-500">Rôles et affectation des entrepôts</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+              Espace gouvernance
+            </p>
+            <h1 className="mt-1 text-xl font-bold text-foreground sm:text-2xl">
+              Gestion des utilisateurs
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Rôles et affectation des entrepôts
+            </p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-emerald-700 sm:w-auto"
+          className="scr-btn scr-btn--primary w-full sm:w-auto"
         >
           <Plus className="h-4 w-4" />
           Ajouter utilisateur
@@ -216,7 +218,9 @@ export default function UsersPage() {
       </header>
 
       {error ? (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-600/20">{error}</div>
+        <div className="rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger ring-1 ring-danger/20">
+          {error}
+        </div>
       ) : loading ? (
         <TableSkeleton rows={8} />
       ) : (
@@ -228,18 +232,18 @@ export default function UsersPage() {
             users.map((u) => (
               <article
                 key={u.id}
-                className="rounded-xl bg-white p-4 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800"
+                className="rounded-xl bg-card p-4 ring-1 ring-border dark:bg-card dark:ring-border"
               >
-                <p className="font-medium text-gray-900 dark:text-white">
+                <p className="font-medium text-foreground">
                   {u.fullName || "—"}
                 </p>
-                <p className="mt-0.5 text-sm text-gray-500">{u.email}</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">{u.email}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${ROLE_BADGE[u.role]}`}>
                     {ROLE_LABEL[u.role]}
                   </span>
                   {u.warehouseName ? (
-                    <span className="text-xs text-gray-400">{u.warehouseName}</span>
+                    <span className="text-xs text-muted-foreground">{u.warehouseName}</span>
                   ) : null}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
@@ -275,7 +279,7 @@ export default function UsersPage() {
           )}
         </div>
 
-        <div className="hidden overflow-hidden rounded-xl bg-white ring-1 ring-gray-100 md:block dark:bg-gray-900 dark:ring-gray-800">
+        <div className="hidden overflow-hidden rounded-xl bg-card ring-1 ring-border md:block dark:bg-card dark:ring-border">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">

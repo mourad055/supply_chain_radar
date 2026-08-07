@@ -14,6 +14,7 @@ import {
 } from "recharts"
 import { supabase } from "@/lib/supabase"
 import { useStockEvolution } from "@/lib/hooks/useSupabase"
+import { useThemeColors } from "@/lib/hooks/useThemeColors"
 import type { StockEvolutionPoint } from "@/types"
 import { cn } from "@/lib/utils"
 
@@ -38,20 +39,26 @@ interface ChartTooltipProps {
   label?: string
 }
 
-function EvolutionTooltip({ active, payload, label }: ChartTooltipProps) {
+function EvolutionTooltip({
+  active,
+  payload,
+  label,
+  success,
+  danger,
+}: ChartTooltipProps & { success: string; danger: string }) {
   if (!active || !payload?.length) return null
   const stock = payload.find((p) => p.dataKey === "stockLevel")?.value
   const ins = payload.find((p) => p.dataKey === "totalIn")?.value
   const outs = payload.find((p) => p.dataKey === "totalOut")?.value
 
   return (
-    <div className="rounded-xl border border-gray-100 bg-white px-3 py-2 text-sm shadow-lg dark:border-gray-800 dark:bg-gray-800">
-      <p className="font-medium text-gray-900 dark:text-white">{label}</p>
-      <p className="text-gray-600 dark:text-gray-300">
-        Stock estimé : <span className="font-semibold">{stock ?? 0}</span>
+    <div className="rounded-xl border border-border bg-card px-3 py-2 text-sm shadow-[var(--shadow-card)]">
+      <p className="font-medium text-foreground">{label}</p>
+      <p className="text-muted-foreground">
+        Stock estimé : <span className="font-semibold text-foreground">{stock ?? 0}</span>
       </p>
-      <p className="text-emerald-600">Entrées : +{ins ?? 0}</p>
-      <p className="text-red-500">Sorties : -{outs ?? 0}</p>
+      <p style={{ color: success }}>Entrées : +{ins ?? 0}</p>
+      <p style={{ color: danger }}>Sorties : -{outs ?? 0}</p>
     </div>
   )
 }
@@ -60,10 +67,12 @@ function ChartBody({
   data,
   hidden,
   onToggleSeries,
+  colors,
 }: {
   data: StockEvolutionPoint[]
   hidden: Set<string>
   onToggleSeries: (key: string) => void
+  colors: Record<"primary" | "success" | "danger" | "border" | "muted", string>
 }) {
   const maxStock = Math.max(...data.map((d) => d.stockLevel), 1)
   const hasActivity = data.some((d) => d.totalIn > 0 || d.totalOut > 0)
@@ -71,7 +80,7 @@ function ChartBody({
   return (
     <>
       {!hasActivity ? (
-        <p className="mb-2 text-center text-xs text-gray-400">
+        <p className="mb-2 text-center text-xs text-muted-foreground">
           Peu de mouvements sur la période — courbe alignée sur le stock actuel en
           base.
         </p>
@@ -84,30 +93,37 @@ function ChartBody({
           >
             <defs>
               <linearGradient id="stockLevelFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="rgba(5,150,105,0.2)" />
-                <stop offset="100%" stopColor="rgba(5,150,105,0)" />
+                <stop offset="0%" stopColor={colors.primary} stopOpacity={0.25} />
+                <stop offset="100%" stopColor={colors.primary} stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#F3F4F6"
+              stroke={colors.border}
               vertical={false}
             />
             <XAxis
               dataKey="date"
-              tick={{ fontSize: 11, fill: "#9CA3AF" }}
+              tick={{ fontSize: 11, fill: colors.muted }}
               axisLine={false}
               tickLine={false}
               minTickGap={24}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: "#9CA3AF" }}
+              tick={{ fontSize: 11, fill: colors.muted }}
               axisLine={false}
               tickLine={false}
               domain={[0, Math.ceil(maxStock * 1.1)]}
               allowDecimals={false}
             />
-            <Tooltip content={<EvolutionTooltip />} />
+            <Tooltip
+              content={
+                <EvolutionTooltip
+                  success={colors.success}
+                  danger={colors.danger}
+                />
+              }
+            />
             <Legend
               onClick={(e) => onToggleSeries(String(e.dataKey ?? ""))}
               wrapperStyle={{ fontSize: 12, cursor: "pointer" }}
@@ -117,7 +133,7 @@ function ChartBody({
                 type="monotone"
                 dataKey="stockLevel"
                 name="Stock estimé"
-                stroke="#059669"
+                stroke={colors.primary}
                 strokeWidth={2}
                 fill="url(#stockLevelFill)"
                 dot={false}
@@ -128,7 +144,7 @@ function ChartBody({
                 type="monotone"
                 dataKey="totalIn"
                 name="Entrées"
-                stroke="#10b981"
+                stroke={colors.success}
                 strokeWidth={1.5}
                 strokeDasharray="4 4"
                 dot={false}
@@ -139,7 +155,7 @@ function ChartBody({
                 type="monotone"
                 dataKey="totalOut"
                 name="Sorties"
-                stroke="#ef4444"
+                stroke={colors.danger}
                 strokeWidth={1.5}
                 strokeDasharray="4 4"
                 dot={false}
@@ -156,6 +172,13 @@ export function StockChart({ warehouseId, className }: StockChartProps) {
   const [period, setPeriod] = useState<PeriodKey>("30j")
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const days = PERIODS.find((p) => p.key === period)?.days ?? 30
+  const colors = useThemeColors({
+    primary: "--primary",
+    success: "--success",
+    danger: "--danger",
+    border: "--border",
+    muted: "--muted-foreground",
+  })
 
   const { data, loading, error, refresh } = useStockEvolution(days, warehouseId)
 
@@ -188,7 +211,7 @@ export function StockChart({ warehouseId, className }: StockChartProps) {
   return (
     <div className={className}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex gap-1 rounded-lg bg-gray-100 p-1 dark:bg-gray-800">
+        <div className="flex gap-1 rounded-lg bg-muted p-1">
           {PERIODS.map((p) => (
             <button
               key={p.key}
@@ -197,22 +220,22 @@ export function StockChart({ warehouseId, className }: StockChartProps) {
               className={cn(
                 "rounded-md px-3 py-1 text-xs font-medium transition-colors",
                 period === p.key
-                  ? "bg-emerald-600 text-white"
-                  : "text-gray-500 hover:text-gray-700"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {p.key}
             </button>
           ))}
         </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
           {loading && data.length > 0 ? (
-            <span className="text-gray-400">Mise à jour…</span>
+            <span className="text-muted-foreground">Mise à jour…</span>
           ) : (
             <>
               <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75" />
+                <span className="relative inline-flex size-2 rounded-full bg-success" />
               </span>
               Temps réel
             </>
@@ -222,12 +245,12 @@ export function StockChart({ warehouseId, className }: StockChartProps) {
 
       {showInitialLoader ? (
         <div className="flex h-[280px] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </div>
       ) : error ? (
-        <p className="py-8 text-center text-sm text-red-500">{error}</p>
+        <p className="py-8 text-center text-sm text-danger">{error}</p>
       ) : data.length === 0 ? (
-        <p className="py-8 text-center text-sm text-gray-400">
+        <p className="py-8 text-center text-sm text-muted-foreground">
           Aucune donnée de stock pour cette période.
         </p>
       ) : (
@@ -235,6 +258,7 @@ export function StockChart({ warehouseId, className }: StockChartProps) {
           data={data}
           hidden={hidden}
           onToggleSeries={toggleSeries}
+          colors={colors}
         />
       )}
     </div>

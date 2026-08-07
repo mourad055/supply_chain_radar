@@ -34,8 +34,18 @@ export default function AgentLogPage() {
   }, [])
 
   useEffect(() => {
-    void refresh()
-  }, [refresh])
+    let cancelled = false
+    getSmartOrderHistory(50)
+      .then((rows) => {
+        if (!cancelled) setHistory(rows)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const filtered = useMemo(() => {
     if (filter === "all") return history
@@ -70,7 +80,7 @@ export default function AgentLogPage() {
       key: "type",
       header: "Type",
       cell: (row) => (
-        <span className="rounded-full bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+        <span className="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent">
           {TYPE_LABEL[row.type] ?? row.type}
         </span>
       ),
@@ -115,7 +125,7 @@ export default function AgentLogPage() {
         <span
           className={cn(
             "text-xs font-medium",
-            row.executed ? "text-emerald-600" : "text-gray-500"
+            row.executed ? "text-success" : "text-muted-foreground"
           )}
         >
           {row.executed ? "Exécuté" : "Suggéré"}
@@ -125,22 +135,22 @@ export default function AgentLogPage() {
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="scr-page">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Bot className="h-8 w-8 text-purple-600" />
+          <Bot className="h-8 w-8 text-primary" />
           <div>
-            <h1 className="text-xl font-bold sm:text-2xl dark:text-white">
+            <h1 className="text-xl font-bold text-foreground sm:text-2xl">
               Journal de l&apos;Agent IA
             </h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Statut :{" "}
               <span className="inline-flex items-center gap-1.5">
                 {agentStatus === "running" ? (
                   <>
                     <span className="relative flex size-2">
-                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative size-2 rounded-full bg-emerald-500" />
+                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75" />
+                      <span className="relative size-2 rounded-full bg-success" />
                     </span>
                     Actif
                   </>
@@ -159,7 +169,7 @@ export default function AgentLogPage() {
         <button
           type="button"
           onClick={() => void triggerAnalysis().then(refresh)}
-          className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
           <Loader2
             className={cn(
@@ -183,10 +193,10 @@ export default function AgentLogPage() {
         ].map((c) => (
           <div
             key={c.label}
-            className="rounded-xl bg-white p-4 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800"
+            className="scr-kpi"
           >
-            <p className="text-xs text-gray-500">{c.label}</p>
-            <p className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
+            <p className="text-xs text-muted-foreground">{c.label}</p>
+            <p className="mt-1 text-lg font-bold text-foreground">
               {c.value}
             </p>
           </div>
@@ -209,8 +219,8 @@ export default function AgentLogPage() {
             className={cn(
               "rounded-lg px-3 py-1.5 text-sm font-medium",
               filter === value
-                ? "bg-purple-600 text-white"
-                : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-muted"
             )}
           >
             {label}
@@ -232,15 +242,15 @@ export default function AgentLogPage() {
       />
 
       {expandedId != null ? (
-        <div className="rounded-xl bg-blue-50 p-4 text-sm text-blue-800 dark:bg-blue-950/40 dark:text-blue-200">
-          <p className="font-semibold">Raisonnement complet</p>
-          <p className="mt-2">
+        <div className="scr-panel border-accent/20 bg-accent/5 p-4 text-sm">
+          <p className="font-semibold text-accent">Raisonnement complet</p>
+          <p className="mt-2 text-foreground">
             {history.find((h) => h.id === expandedId)?.reasoning}
           </p>
           {history.find((h) => h.id === expandedId)?.transferId ? (
             <Link
-              href="/orders"
-              className="mt-2 inline-block text-emerald-600 underline"
+              href="/manage/orders"
+              className="mt-2 inline-block text-primary underline"
             >
               Voir les transferts →
             </Link>

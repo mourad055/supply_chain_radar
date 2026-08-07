@@ -4,16 +4,39 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import type { User } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
-import { getUserProfile, signIn as authSignIn, signOut as authSignOut } from "@/lib/auth"
+import {
+  getUserProfile,
+  signIn as authSignIn,
+  signOut as authSignOut,
+  signUp as authSignUp,
+} from "@/lib/auth"
+import { isRole } from "@/lib/rbac"
 import { USER_MSG } from "@/lib/user-errors"
-import type { UserProfile } from "@/types"
+import type { Role, UserProfile } from "@/types"
+
+interface SignUpResult {
+  error: string | null
+  /** true si une session active est déjà disponible (pas de confirmation email). */
+  sessionReady: boolean
+  /** true si le compte existe mais nécessite une confirmation email. */
+  needsEmailConfirmation: boolean
+}
 
 interface UseAuthReturn {
   user: User | null
   profile: UserProfile | null
   loading: boolean
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>
+  signIn: (
+    email: string,
+    password: string
+  ) => Promise<{ error: string | null; role: UserProfile["role"] | null }>
+  signUp: (
+    email: string,
+    password: string,
+    fullName: string
+  ) => Promise<SignUpResult>
   signOut: () => Promise<void>
+  refreshProfile: () => Promise<void>
 }
 
 export function useAuth(): UseAuthReturn {
@@ -64,8 +87,56 @@ export function useAuth(): UseAuthReturn {
   }, [router])
 
   async function signIn(email: string, password: string) {
-    const { error } = await authSignIn(email, password)
-    return { error: error ? USER_MSG.auth : null }
+    const { data, error } = await authSignIn(email, password)
+    if (error) {
+      return { error: USER_MSG.auth, role: null }
+    }
+    const nextUser = data.user
+    if (nextUser) {
+      setUser(nextUser)
+      const { data: profileData } = await getUserProfile(nextUser.id)
+      setProfile(profileData)
+      const role: Role = isRole(profileData?.role)
+        ? profileData.role
+        : "operator"
+      return { error: null, role }
+    }
+    return { error: null, role: "operator" as Role }
+  }
+
+  async function signUp(email: string, password: string, fullName: string) {
+    const { data, error } = await authSignUp(email, password, fullName)
+
+    if (error) {
+      const msg = error.message.toLowerCase()
+      if (
+        msg.includes("already") ||
+        msg.includes("registered") ||
+        msg.includes("exists")
+      ) {
+        return {
+          error: USER_MSG.signupExists,
+          sessionReady: false,
+          needsEmailConfirmation: false,
+        }
+      }
+      return {
+        error: USER_MSG.signup,
+        sessionReady: false,
+        needsEmailConfirmation: false,
+      }
+    }
+
+    const sessionReady = Boolean(data.session)
+    const needsEmailConfirmation = Boolean(data.user) && !data.session
+
+    if (sessionReady && data.user) {
+      setUser(data.user)
+      const { data: profileData } = await getUserProfile(data.user.id)
+      setProfile(profileData)
+    }
+
+    return { error: null, sessionReady, needsEmailConfirmation }
   }
 
   async function signOut() {
@@ -75,5 +146,11 @@ export function useAuth(): UseAuthReturn {
     router.push("/login")
   }
 
-  return { user, profile, loading, signIn, signOut }
+  async function refreshProfile() {
+    if (!user) return
+    const { data } = await getUserProfile(user.id)
+    setProfile(data)
+  }
+
+  return { user, profile, loading, signIn, signUp, signOut, refreshProfile }
 }

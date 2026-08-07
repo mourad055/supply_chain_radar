@@ -42,8 +42,14 @@ export function WarehouseSmartActions({
   }, [warehouseId])
 
   useEffect(() => {
-    void refreshTransfers()
-  }, [refreshTransfers])
+    let cancelled = false
+    getTransfersForWarehouse(warehouseId).then((rows) => {
+      if (!cancelled) setTransfers(rows)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [warehouseId])
 
   useEffect(() => {
     const channel = supabase
@@ -111,7 +117,7 @@ export function WarehouseSmartActions({
                   type="button"
                   disabled={loadingId === p.id}
                   onClick={() => void analyzeProductRow(p)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-purple-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                 >
                   {loadingId === p.id ? (
                     <Loader2 className="h-3 w-3 animate-spin" />

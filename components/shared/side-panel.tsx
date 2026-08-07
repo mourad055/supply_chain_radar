@@ -28,7 +28,7 @@ export function SidePanel({ isOpen, onClose, title, children }: SidePanelProps) 
           />
           <motion.aside
             className={cn(
-              "fixed z-50 flex flex-col bg-white shadow-2xl dark:bg-gray-900",
+              "fixed z-50 flex flex-col bg-card shadow-2xl dark:bg-card",
               isMobile
                 ? "inset-x-0 bottom-0 max-h-[85vh] w-full rounded-t-2xl"
                 : "right-0 top-0 h-full w-full max-w-[480px]"
@@ -40,19 +40,19 @@ export function SidePanel({ isOpen, onClose, title, children }: SidePanelProps) 
           >
             {isMobile ? (
               <div
-                className="mx-auto mt-3 mb-2 h-1 w-10 shrink-0 rounded-full bg-gray-200 dark:bg-gray-700"
+                className="mx-auto mt-3 mb-2 h-1 w-10 shrink-0 rounded-full bg-border dark:bg-muted"
                 aria-hidden
               />
             ) : null}
-            <header className="flex items-center justify-between border-b border-gray-100 px-4 py-4 sm:px-6 dark:border-gray-800">
-              <h2 className="text-base font-semibold text-gray-900 dark:text-white">
+            <header className="flex items-center justify-between border-b border-border px-4 py-4 sm:px-6 dark:border-border">
+              <h2 className="text-base font-semibold text-foreground">
                 {title}
               </h2>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Fermer"
-                className="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+                className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted dark:hover:bg-muted"
               >
                 <X className="h-5 w-5" />
               </button>

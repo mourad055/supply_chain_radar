@@ -68,9 +68,17 @@ alter table public.stock_transfers enable row level security;
 alter table public.notifications enable row level security;
 
 drop policy if exists "Allow all" on public.stock_transfers;
-create policy "Allow all" on public.stock_transfers
-  for all using (true) with check (true);
+create policy "stock_transfers_authenticated"
+  on public.stock_transfers
+  for all
+  to authenticated
+  using (true)
+  with check (true);
 
 drop policy if exists "Allow all" on public.notifications;
-create policy "Allow all" on public.notifications
-  for all using (true) with check (true);
+create policy "notifications_authenticated"
+  on public.notifications
+  for all
+  to authenticated
+  using (true)
+  with check (true);

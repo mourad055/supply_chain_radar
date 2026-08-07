@@ -290,14 +290,14 @@ export default function WarehouseDetailPage() {
             sizes="100vw"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 via-gray-900/20 to-transparent dark:from-gray-950/90" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
           <div className="absolute bottom-0 flex w-full items-end justify-between px-4 pb-4 sm:px-6 sm:pb-6">
             <div>
               <h1 className="text-xl font-bold text-white sm:text-2xl">
                 {warehouse.name}
               </h1>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-300">
-                <MapPin className="h-4 w-4 text-emerald-400" />
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-zinc-300">
+                <MapPin className="h-4 w-4 text-primary" />
                 {warehouse.location}
               </p>
             </div>

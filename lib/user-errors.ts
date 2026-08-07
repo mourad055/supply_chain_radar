@@ -22,6 +22,10 @@ export const USER_MSG = {
   report: "Impossible de générer le rapport.",
   compare: "Analyse comparative indisponible.",
   auth: "Identifiants invalides. Vérifiez votre email et mot de passe.",
+  signup: "Impossible de créer le compte. Vérifiez les informations saisies.",
+  signupExists: "Un compte existe déjà avec cet email. Connectez-vous.",
+  signupConfirm:
+    "Compte créé. Vérifiez votre email pour confirmer l'inscription, puis connectez-vous.",
   offlinePredict: "Mode hors-ligne — prédictions depuis le cache.",
 } as const
 

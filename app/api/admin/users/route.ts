@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireRole } from "@/lib/auth-server"
 import { USER_MSG, logError } from "@/lib/user-errors"
 import type { Role, ApiResult } from "@/types"
 
@@ -19,6 +20,14 @@ function getAdminClient() {
 export async function POST(
   request: Request
 ): Promise<NextResponse<ApiResult<{ id: string; email: string }>>> {
+  const auth = await requireRole("admin")
+  if (!auth.ok) {
+    return NextResponse.json(
+      { success: false, data: null, message: auth.message },
+      { status: auth.status }
+    )
+  }
+
   let body: { email: string; password: string; fullName?: string; role?: Role }
   try {
     body = await request.json()
@@ -81,6 +90,14 @@ export async function POST(
 export async function DELETE(
   request: Request
 ): Promise<NextResponse<ApiResult<null>>> {
+  const auth = await requireRole("admin")
+  if (!auth.ok) {
+    return NextResponse.json(
+      { success: false, data: null, message: auth.message },
+      { status: auth.status }
+    )
+  }
+
   let body: { userId: string }
   try {
     body = await request.json()

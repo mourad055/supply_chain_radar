@@ -1,14 +1,14 @@
-const PULSE = "animate-pulse rounded bg-gray-200 dark:bg-gray-700"
+const PULSE = "animate-pulse rounded bg-border dark:bg-muted"
 
 export function KPICardSkeleton() {
   return (
-    <div className="rounded-xl bg-white p-6 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800">
+    <div className="rounded-xl bg-card p-6 ring-1 ring-border dark:bg-card dark:ring-border">
       <div className="flex items-start justify-between">
         <div className={`${PULSE} h-3 w-24`} />
         <div className={`${PULSE} size-9 rounded-lg`} />
       </div>
       <div className={`${PULSE} mt-3 h-10 w-16`} />
-      <div className={`${PULSE} mt-2 h-3 w-20 bg-gray-100 dark:bg-gray-800`} />
+      <div className={`${PULSE} mt-2 h-3 w-20 bg-muted dark:bg-muted`} />
     </div>
   )
 }
@@ -26,7 +26,7 @@ export function KPIGridSkeleton({ count = 4 }: { count?: number }) {
 export function ChartSkeleton() {
   return (
     <div
-      className={`${PULSE} h-[280px] w-full rounded-xl bg-gray-100 dark:bg-gray-800`}
+      className={`${PULSE} h-[280px] w-full rounded-xl bg-muted dark:bg-muted`}
     />
   )
 }
@@ -42,7 +42,7 @@ export function TableRowSkeleton({
   return (
     <>
       {Array.from({ length: rows }).map((_, ri) => (
-        <tr key={ri} className="border-b border-gray-50 dark:border-gray-800/50">
+        <tr key={ri} className="border-b border-border dark:border-border/50">
           {Array.from({ length: cols }).map((_, ci) => (
             <td key={ci} className="px-6 py-4">
               <div
@@ -60,7 +60,7 @@ export function TableRowSkeleton({
 /** Alias legacy — grille de lignes pour pages type users */
 export function TableSkeleton({ rows = 8 }: { rows?: number }) {
   return (
-    <div className="overflow-hidden rounded-xl bg-white ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800">
+    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-border dark:bg-card dark:ring-border">
       <table className="w-full">
         <tbody>
           <TableRowSkeleton rows={rows} cols={6} />
@@ -72,7 +72,7 @@ export function TableSkeleton({ rows = 8 }: { rows?: number }) {
 
 export function WarehouseCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-xl bg-white ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800">
+    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-border dark:bg-card dark:ring-border">
       <div className="px-5 pb-3 pt-5">
         <div className="flex justify-between">
           <div className={`${PULSE} h-5 w-36`} />
@@ -82,7 +82,7 @@ export function WarehouseCardSkeleton() {
       <div className="px-5 pb-4">
         <div className={`${PULSE} mb-4 h-3 w-28`} />
         <div className={`${PULSE} h-2 w-full rounded-full`} />
-        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-gray-50 pt-4 dark:border-gray-800">
+        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4 dark:border-border">
           <div className={`${PULSE} h-14 rounded-lg`} />
           <div className={`${PULSE} h-14 rounded-lg`} />
         </div>

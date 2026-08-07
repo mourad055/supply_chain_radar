@@ -21,16 +21,16 @@ import { cn } from "@/lib/utils"
 
 function TrendIcon({ trend }: { trend: PredictResult["trend"] }) {
   if (trend === "hausse")
-    return <TrendingUp className="h-4 w-4 text-emerald-600" />
+    return <TrendingUp className="h-4 w-4 text-primary" />
   if (trend === "baisse")
-    return <TrendingDown className="h-4 w-4 text-red-500" />
-  return <Minus className="h-4 w-4 text-gray-400" />
+    return <TrendingDown className="h-4 w-4 text-danger" />
+  return <Minus className="h-4 w-4 text-muted-foreground" />
 }
 
 function daysColor(days: number): string {
-  if (days <= 3) return "text-red-600 font-semibold"
-  if (days <= 10) return "text-amber-600 font-medium"
-  return "text-emerald-600"
+  if (days <= 3) return "text-danger font-semibold"
+  if (days <= 10) return "text-warning font-medium"
+  return "text-primary"
 }
 
 export default function ProductsPage() {
@@ -64,7 +64,7 @@ export default function ProductsPage() {
       cell: (row) => (
         <Link
           href={`/products/${row.id}`}
-          className="font-medium text-emerald-600 hover:underline"
+          className="font-medium text-primary hover:underline"
           onClick={(e) => e.stopPropagation()}
         >
           {row.name}
@@ -133,20 +133,20 @@ export default function ProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950">
-            <Package className="h-6 w-6 text-emerald-600" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 dark:bg-primary/15">
+            <Package className="h-6 w-6 text-primary" />
           </span>
           <div>
-            <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">
+            <h1 className="text-xl font-bold text-foreground sm:text-2xl text-foreground">
               Produits
             </h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               {products.length} produit{products.length !== 1 ? "s" : ""} — prédictions offline
             </p>
           </div>
         </div>
         {(productsLoading || predLoading) && (
-          <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+          <Loader2 className="h-5 w-5 animate-spin text-primary" />
         )}
       </div>
 
@@ -157,8 +157,8 @@ export default function ProductsPage() {
           className={cn(
             "rounded-lg px-3 py-1.5 text-sm font-medium",
             warehouseFilter === "all"
-              ? "bg-emerald-600 text-white"
-              : "text-gray-500 hover:bg-gray-100"
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:bg-muted"
           )}
         >
           Tous
@@ -171,8 +171,8 @@ export default function ProductsPage() {
             className={cn(
               "rounded-lg px-3 py-1.5 text-sm font-medium",
               warehouseFilter === String(w.id)
-                ? "bg-emerald-600 text-white"
-                : "text-gray-500 hover:bg-gray-100"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-muted"
             )}
           >
             {w.name}
@@ -204,7 +204,7 @@ export default function ProductsPage() {
       >
         {panelProduct && panelPrediction ? (
           <div className="space-y-4 text-sm">
-            <p className="font-semibold text-gray-900 dark:text-white">
+            <p className="font-semibold text-foreground">
               {panelProduct.name}
             </p>
             <p>
@@ -217,7 +217,7 @@ export default function ProductsPage() {
             </p>
             <p>Consommation : {panelPrediction.dailyConsumption} / jour</p>
             <p>Confiance : {panelPrediction.confidenceScore}%</p>
-            <p className="rounded-lg bg-blue-50 p-3 text-gray-700 dark:bg-blue-950/40">
+            <p className="rounded-lg bg-accent/10 p-3 text-foreground dark:bg-accent/10">
               {panelPrediction.recommendation}
             </p>
             {panelPrediction.urgencyLevel !== "normal" ? (
@@ -227,20 +227,20 @@ export default function ProductsPage() {
                   setOrderPrediction(panelPrediction)
                   setPanelProduct(null)
                 }}
-                className="w-full rounded-lg bg-red-600 py-2.5 font-medium text-white"
+                className="w-full rounded-lg bg-danger py-2.5 font-medium text-background"
               >
                 Commander
               </button>
             ) : null}
             <Link
               href={`/products/${panelProduct.id}`}
-              className="block text-center text-emerald-600 hover:underline"
+              className="block text-center text-primary hover:underline"
             >
               Voir la fiche produit
             </Link>
           </div>
         ) : (
-          <p className="text-gray-500">Calcul en cours…</p>
+          <p className="text-muted-foreground">Calcul en cours…</p>
         )}
       </SidePanel>
 

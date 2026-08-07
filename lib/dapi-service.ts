@@ -1,3 +1,4 @@
+import { resolveDb, type DbClient } from "@/lib/db-client"
 import { supabase } from "@/lib/supabase"
 import { USER_MSG, logError } from "@/lib/user-errors"
 import { invalidateCache } from "@/lib/cache"
@@ -30,10 +31,11 @@ function mapPrice(row: CommodityPriceRow): CommodityPrice {
 }
 
 export async function getCurrentPrice(
-  productId: number
+  productId: number,
+  db?: DbClient
 ): Promise<CommodityPrice | null> {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await resolveDb(db)
       .from("commodity_prices")
       .select("*")
       .eq("product_id", productId)
@@ -104,9 +106,10 @@ export async function getPriceHistory(
 
 export async function calculateOrderCost(
   productId: number,
-  quantity: number
+  quantity: number,
+  db?: DbClient
 ): Promise<OrderCostResult> {
-  const price = await getCurrentPrice(productId)
+  const price = await getCurrentPrice(productId, db)
   const unitCost = price?.pricePerUnit ?? 0
   const currency = price?.currency ?? "XAF"
   return {

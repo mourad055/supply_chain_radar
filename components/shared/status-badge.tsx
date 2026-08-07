@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import type { OrderStatus, TransferStatus } from "@/types"
 
 export type StatusVariant =
   | "nominal"
@@ -6,18 +7,15 @@ export type StatusVariant =
   | "critical"
   | "transit"
   | "resolved"
+  | "primary"
 
 const VARIANT_STYLES: Record<StatusVariant, string> = {
-  nominal:
-    "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20 dark:bg-emerald-950/50 dark:text-emerald-400 dark:ring-emerald-500/30",
-  warning:
-    "bg-amber-50 text-amber-700 ring-1 ring-amber-600/20 dark:bg-amber-950/50 dark:text-amber-400 dark:ring-amber-500/30",
-  critical:
-    "bg-red-50 text-red-700 ring-1 ring-red-600/20 dark:bg-red-950/50 dark:text-red-400 dark:ring-red-500/30",
-  transit:
-    "bg-blue-50 text-blue-700 ring-1 ring-blue-600/20 dark:bg-blue-950/50 dark:text-blue-400 dark:ring-blue-500/30",
-  resolved:
-    "bg-gray-50 text-gray-600 ring-1 ring-gray-400/20 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-600/30",
+  nominal: "bg-success/15 text-success ring-1 ring-success/25",
+  warning: "bg-warning/15 text-warning ring-1 ring-warning/25",
+  critical: "bg-danger/15 text-danger ring-1 ring-danger/25",
+  transit: "bg-accent/15 text-accent ring-1 ring-accent/25",
+  resolved: "bg-muted text-muted-foreground ring-1 ring-border",
+  primary: "bg-primary/15 text-primary ring-1 ring-primary/25",
 }
 
 const LABELS: Record<StatusVariant, string> = {
@@ -26,6 +24,7 @@ const LABELS: Record<StatusVariant, string> = {
   critical: "Critique",
   transit: "En transit",
   resolved: "Résolu",
+  primary: "Actif",
 }
 
 interface StatusBadgeProps {
@@ -49,7 +48,7 @@ export function StatusBadge({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-medium text-white ring-1 ring-white/30 backdrop-blur-sm",
+          "inline-flex items-center gap-1 rounded-full bg-background/20 px-2 py-0.5 text-[10px] font-medium text-background ring-1 ring-background/30 backdrop-blur-sm",
           className
         )}
       >
@@ -88,4 +87,38 @@ export function alertUrgencyVariant(
   if (urgency === "critique") return "critical"
   if (urgency === "moyenne") return "warning"
   return "nominal"
+}
+
+/** Mappe le statut transfert vers StatusBadge */
+export function transferStatusVariant(status: TransferStatus): StatusVariant {
+  switch (status) {
+    case "delivered":
+      return "nominal"
+    case "in_transit":
+      return "transit"
+    case "approved":
+      return "primary"
+    case "cancelled":
+      return "resolved"
+    case "pending":
+    default:
+      return "warning"
+  }
+}
+
+/** Mappe le statut commande fournisseur vers StatusBadge */
+export function orderStatusVariant(status: OrderStatus): StatusVariant {
+  switch (status) {
+    case "delivered":
+      return "nominal"
+    case "shipped":
+      return "transit"
+    case "confirmed":
+      return "primary"
+    case "cancelled":
+      return "critical"
+    case "pending":
+    default:
+      return "warning"
+  }
 }

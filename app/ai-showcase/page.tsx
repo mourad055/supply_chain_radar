@@ -145,15 +145,20 @@ export default function AIShowcasePage() {
   ]
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="scr-page pb-12">
       <header>
         <div className="flex flex-wrap items-start gap-3">
-          <Sparkles className="h-8 w-8 shrink-0 text-purple-600" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+            <Sparkles className="h-6 w-6 text-primary" />
+          </span>
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-bold sm:text-2xl dark:text-white">
-              Modules intelligents — Supply Chain Radar
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+              Espace gouvernance
+            </p>
+            <h1 className="mt-1 text-xl font-bold text-foreground sm:text-2xl">
+              Modules intelligents
             </h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Quatre briques d&apos;aide à la décision intégrées à votre chaîne
               logistique
             </p>
@@ -164,20 +169,20 @@ export default function AIShowcasePage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <ShowcaseCard
           badge={AI_MODULES.cloud.badge}
-          badgeColor="bg-blue-100 text-blue-800"
-          bg="bg-blue-50 dark:bg-blue-950/20"
-          icon={<Cloud className="h-8 w-8 text-blue-600" />}
+          badgeColor="bg-accent/15 text-accent"
+          bg="bg-accent/10 dark:bg-accent/10"
+          icon={<Cloud className="h-8 w-8 text-accent" />}
           title={AI_MODULES.cloud.title}
           description={AI_MODULES.cloud.description}
         >
-          <p className="mb-2 text-xs text-blue-700/80 dark:text-blue-300/80">
+          <p className="mb-2 text-xs text-accent/80 dark:text-accent/80">
             Moteur : Groq — Llama 3.3 70B (API gratuite, ~300 ms)
           </p>
           <button
             type="button"
             onClick={testCloudAnalysis}
             disabled={cloudLoading}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             {cloudLoading ? (
               <Loader2 className="inline h-4 w-4 animate-spin" />
@@ -186,7 +191,7 @@ export default function AIShowcasePage() {
             )}
           </button>
           {cloudOut ? (
-            <pre className="mt-3 max-h-32 overflow-auto rounded-lg bg-white/80 p-3 text-xs dark:bg-gray-900">
+            <pre className="mt-3 max-h-32 overflow-auto rounded-lg bg-card/80 p-3 text-xs dark:bg-card">
               {cloudOut}
             </pre>
           ) : null}
@@ -194,17 +199,17 @@ export default function AIShowcasePage() {
 
         <ShowcaseCard
           badge={AI_MODULES.local.badge}
-          badgeColor="bg-purple-100 text-purple-800"
-          bg="bg-purple-50 dark:bg-purple-950/20"
-          icon={<Cpu className="h-8 w-8 text-purple-600" />}
+          badgeColor="bg-primary/10 text-primary"
+          bg="bg-primary/5 dark:bg-primary/10"
+          icon={<Cpu className="h-8 w-8 text-primary" />}
           title={AI_MODULES.local.title}
           description={AI_MODULES.local.description}
         >
-          <p className="text-xs text-gray-500">🔒 Données non transmises</p>
+          <p className="text-xs text-muted-foreground">🔒 Données non transmises</p>
           {localLoading ? (
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-purple-200">
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-primary/20">
               <div
-                className="h-full bg-purple-600 transition-all"
+                className="h-full bg-primary transition-all"
                 style={{ width: `${localProgress}%` }}
               />
             </div>
@@ -213,12 +218,12 @@ export default function AIShowcasePage() {
             type="button"
             onClick={testLocalPrediction}
             disabled={localLoading}
-            className="mt-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-50"
+            className="mt-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             Lancer une estimation locale
           </button>
           {localOut ? (
-            <pre className="mt-3 rounded-lg bg-white/80 p-3 text-xs dark:bg-gray-900">
+            <pre className="mt-3 rounded-lg bg-card/80 p-3 text-xs dark:bg-card">
               {localOut}
             </pre>
           ) : null}
@@ -226,9 +231,9 @@ export default function AIShowcasePage() {
 
         <ShowcaseCard
           badge={AI_MODULES.agent.badge}
-          badgeColor="bg-emerald-100 text-emerald-800"
-          bg="bg-emerald-50 dark:bg-emerald-950/20"
-          icon={<Bot className="h-8 w-8 text-emerald-600" />}
+          badgeColor="bg-primary/10 text-primary"
+          bg="bg-primary/10 dark:bg-primary/10"
+          icon={<Bot className="h-8 w-8 text-primary" />}
           title={AI_MODULES.agent.title}
           description={AI_MODULES.agent.description}
         >
@@ -242,7 +247,7 @@ export default function AIShowcasePage() {
                   : "En veille"}
             </strong>
           </p>
-          <ul className="mt-2 space-y-1 text-xs text-gray-600">
+          <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
             {lastDecisions.slice(0, 3).map((d, i) => (
               <li key={i}>• {d.action}</li>
             ))}
@@ -250,7 +255,7 @@ export default function AIShowcasePage() {
           <button
             type="button"
             onClick={() => void triggerAnalysis()}
-            className="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white"
+            className="mt-3 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
           >
             Lancer une analyse réseau
           </button>
@@ -258,23 +263,23 @@ export default function AIShowcasePage() {
 
         <ShowcaseCard
           badge={AI_MODULES.expertise.badge}
-          badgeColor="bg-amber-100 text-amber-800"
-          bg="bg-amber-50 dark:bg-amber-950/20"
-          icon={<Database className="h-8 w-8 text-amber-600" />}
+          badgeColor="bg-warning/15 text-warning"
+          bg="bg-warning/10 dark:bg-warning/10"
+          icon={<Database className="h-8 w-8 text-warning" />}
           title={AI_MODULES.expertise.title}
           description={AI_MODULES.expertise.description}
         >
           <input
             value={expertQ}
             onChange={(e) => setExpertQ(e.target.value)}
-            className="w-full rounded-lg border border-amber-200 px-3 py-2 text-sm dark:border-amber-900 dark:bg-gray-900"
+            className="w-full rounded-lg border border-warning/30 px-3 py-2 text-sm dark:border-warning/30 dark:bg-card"
             placeholder="Posez une question logistique…"
           />
           <button
             type="button"
             onClick={testExpertise}
             disabled={expertLoading}
-            className="mt-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="mt-2 rounded-lg bg-warning px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
           >
             {expertLoading ? (
               <Loader2 className="inline h-4 w-4 animate-spin" />
@@ -289,7 +294,7 @@ export default function AIShowcasePage() {
                 {expertSources.map((s, i) => (
                   <span
                     key={i}
-                    className="rounded bg-amber-100 px-2 py-0.5 text-[10px] text-amber-800"
+                    className="rounded bg-warning/15 px-2 py-0.5 text-[10px] text-warning"
                   >
                     {s.title}
                   </span>
@@ -300,9 +305,9 @@ export default function AIShowcasePage() {
         </ShowcaseCard>
       </div>
 
-      <section className="overflow-hidden rounded-xl bg-white ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800">
+      <section className="overflow-hidden rounded-xl bg-card ring-1 ring-border dark:bg-card dark:ring-border">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 dark:bg-gray-800">
+          <thead className="bg-muted dark:bg-muted">
             <tr>
               <th className="px-4 py-3 text-left">Module</th>
               <th className="px-4 py-3 text-left">Rôle</th>
@@ -314,25 +319,25 @@ export default function AIShowcasePage() {
             {rows.map((r) => (
               <tr
                 key={r.module}
-                className="border-t border-gray-100 dark:border-gray-800"
+                className="border-t border-border dark:border-border"
               >
                 <td className="px-4 py-3 font-medium">{r.module}</td>
                 <td className="px-4 py-3">{r.role}</td>
                 <td className="px-4 py-3">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
                     <CheckCircle2 className="h-3 w-3" />
                     Actif
                   </span>
                 </td>
-                <td className="px-4 py-3 text-gray-500">{r.impact}</td>
+                <td className="px-4 py-3 text-muted-foreground">{r.impact}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </section>
 
-      <p className="text-center text-sm text-gray-500">
-        <Link href="/dashboard" className="text-emerald-600 hover:underline">
+      <p className="text-center text-sm text-muted-foreground">
+        <Link href="/manage/dashboard" className="text-primary hover:underline">
           Retour au dashboard
         </Link>
       </p>
@@ -370,7 +375,7 @@ function ShowcaseCard({
       </span>
       <div className="mt-4">{icon}</div>
       <h2 className="mt-2 text-lg font-semibold">{title}</h2>
-      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+      <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">
         {description}
       </p>
       <div className="mt-4">{children}</div>

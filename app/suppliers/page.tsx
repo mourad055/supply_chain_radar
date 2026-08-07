@@ -46,9 +46,9 @@ const EMPTY_FORM: CreateSupplierInput = {
 
 function RatingStars({ value }: { value: number }) {
   return (
-    <span className="inline-flex items-center gap-0.5 text-amber-500">
+    <span className="inline-flex items-center gap-0.5 text-warning">
       <Star className="h-3.5 w-3.5 fill-current" />
-      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+      <span className="text-sm font-medium text-foreground dark:text-muted-foreground">
         {value.toFixed(1)}
       </span>
     </span>
@@ -178,11 +178,11 @@ export default function SuppliersPage() {
         header: "Fournisseur",
         cell: (row) => (
           <div>
-            <p className="font-medium text-gray-900 dark:text-white">
+            <p className="font-medium text-foreground">
               {row.name}
             </p>
             {row.location ? (
-              <p className="flex items-center gap-1 text-xs text-gray-400">
+              <p className="flex items-center gap-1 text-xs text-muted-foreground">
                 <MapPin className="h-3 w-3" />
                 {row.location}
               </p>
@@ -228,8 +228,8 @@ export default function SuppliersPage() {
             className={cn(
               "rounded-full px-2 py-0.5 text-xs font-medium",
               row.active
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-gray-100 text-gray-500"
+                ? "bg-primary/10 text-primary"
+                : "bg-muted text-muted-foreground"
             )}
           >
             {row.active ? "Actif" : "Inactif"}
@@ -248,7 +248,7 @@ export default function SuppliersPage() {
                   e.stopPropagation()
                   openEdit(row)
                 }}
-                className="text-xs text-emerald-600 hover:underline"
+                className="text-xs text-primary hover:underline"
               >
                 <Pencil className="inline h-3 w-3" />
               </button>
@@ -258,7 +258,7 @@ export default function SuppliersPage() {
                   e.stopPropagation()
                   void toggleActive(row)
                 }}
-                className="text-xs text-gray-500 hover:underline"
+                className="text-xs text-muted-foreground hover:underline"
               >
                 {row.active ? "Désactiver" : "Activer"}
               </button>
@@ -268,15 +268,17 @@ export default function SuppliersPage() {
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="scr-page">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950">
-            <Truck className="h-6 w-6 text-blue-600" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+            <Truck className="h-6 w-6 text-primary" />
           </span>
           <div>
-            <h1 className="text-xl font-bold sm:text-2xl">Fournisseurs</h1>
-            <p className="text-sm text-gray-500">
+            <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+              Fournisseurs
+            </h1>
+            <p className="text-sm text-muted-foreground">
               Partenaires logistiques & réapprovisionnement
             </p>
           </div>
@@ -285,7 +287,7 @@ export default function SuppliersPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+            className="scr-btn scr-btn--primary"
           >
             <Plus className="h-4 w-4" />
             Nouveau fournisseur
@@ -312,16 +314,16 @@ export default function SuppliersPage() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
-            className="rounded-xl bg-white p-4 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800"
+            className="scr-kpi"
           >
-            <p className="text-xs text-gray-500">{c.label}</p>
+            <p className="text-xs text-muted-foreground">{c.label}</p>
             <p className="mt-1 text-lg font-bold">{c.value}</p>
           </motion.div>
         ))}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-2 text-sm text-gray-600">
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
           <input
             type="checkbox"
             checked={showInactive}
@@ -329,20 +331,20 @@ export default function SuppliersPage() {
               setLoading(true)
               setShowInactive(e.target.checked)
             }}
-            className="rounded border-gray-300"
+            className="rounded border-border"
           />
           Afficher les inactifs
         </label>
         <Link
           href="/orders"
-          className="text-sm text-emerald-600 hover:underline"
+          className="text-sm text-primary hover:underline"
         >
           Voir les commandes →
         </Link>
       </div>
 
       {error ? (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-600/20">
+        <div className="rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger ring-1 ring-danger/20">
           {error}
         </div>
       ) : null}
@@ -446,14 +448,14 @@ export default function SuppliersPage() {
               <button
                 type="button"
                 onClick={() => setDialogOpen(false)}
-                className="flex-1 rounded-lg py-2.5 text-sm text-gray-600 hover:bg-gray-100"
+                className="flex-1 rounded-lg py-2.5 text-sm text-muted-foreground hover:bg-muted"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-60"
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 Enregistrer

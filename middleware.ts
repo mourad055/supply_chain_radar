@@ -1,15 +1,35 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
+import {
+  canAccessPath,
+  getLegacyRedirectTarget,
+  getHomeForRole,
+  isRole,
+} from "@/lib/rbac"
+import type { Role } from "@/types"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ""
 
 const isOfflineMode = process.env.NEXT_PUBLIC_OFFLINE_MODE === "true"
 
+async function fetchUserRole(
+  supabase: ReturnType<typeof createServerClient>,
+  userId: string
+): Promise<Role | null> {
+  const { data, error } = await supabase
+    .from("user_profiles")
+    .select("role")
+    .eq("id", userId)
+    .maybeSingle()
+
+  if (error || !data || !isRole((data as { role: unknown }).role)) return null
+  return (data as { role: Role }).role
+}
+
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next({ request })
 
-  // Mode démo / hors-ligne : pas d'appel réseau au middleware (évite les blocages).
   if (isOfflineMode) {
     return response
   }
@@ -43,7 +63,8 @@ export async function middleware(request: NextRequest) {
     } = await supabase.auth.getUser()
 
     const path = request.nextUrl.pathname
-    const isAuthRoute = path.startsWith("/login")
+    const isAuthRoute =
+      path.startsWith("/login") || path.startsWith("/register")
     const isPublicRoute = path === "/" || isAuthRoute
 
     if (!user && !isPublicRoute) {
@@ -52,15 +73,31 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url)
     }
 
-    if (user && isAuthRoute) {
-      const url = request.nextUrl.clone()
-      url.pathname = "/dashboard"
-      return NextResponse.redirect(url)
+    if (user) {
+      const role = (await fetchUserRole(supabase, user.id)) ?? "operator"
+
+      if (isAuthRoute) {
+        const url = request.nextUrl.clone()
+        url.pathname = getHomeForRole(role)
+        return NextResponse.redirect(url)
+      }
+
+      const legacyTarget = getLegacyRedirectTarget(role, path)
+      if (legacyTarget && legacyTarget !== path) {
+        const url = request.nextUrl.clone()
+        url.pathname = legacyTarget
+        return NextResponse.redirect(url)
+      }
+
+      if (!isPublicRoute && !canAccessPath(role, path)) {
+        const url = request.nextUrl.clone()
+        url.pathname = getHomeForRole(role)
+        return NextResponse.redirect(url)
+      }
     }
 
     return authResponse
   } catch (error) {
-    // Supabase injoignable (réseau, DNS, quota…) : ne pas bloquer le chargement.
     console.error("[middleware] Supabase injoignable, accès sans garde auth:", error)
     return response
   }

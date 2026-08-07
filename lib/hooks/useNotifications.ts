@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import toast from "react-hot-toast"
 import { supabase } from "@/lib/supabase"
+import { loadAppPreferences } from "@/lib/app-preferences"
 import { useAuth } from "@/lib/hooks/useAuth"
 import type { AppNotification, NotificationType } from "@/types"
 
@@ -53,6 +54,7 @@ export function useNotifications(limit = 10) {
   const [loading, setLoading] = useState(true)
 
   const fetchNotifications = useCallback(async () => {
+    setLoading(true)
     try {
       let query = supabase
         .from("notifications")
@@ -74,11 +76,47 @@ export function useNotifications(limit = 10) {
     } finally {
       setLoading(false)
     }
-  }, [user?.id, limit])
+  }, [user, limit])
 
   useEffect(() => {
-    void fetchNotifications()
-  }, [fetchNotifications])
+    let cancelled = false
+    Promise.resolve().then(() => {
+      if (!cancelled) setLoading(true)
+    })
+
+    let query = supabase
+      .from("notifications")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(limit)
+
+    if (user?.id) {
+      query = query.or(`user_id.eq.${user.id},user_id.is.null`)
+    }
+
+    query.then(
+      ({ data, error }) => {
+        if (cancelled) return
+        if (error) {
+          setNotifications([])
+          setLoading(false)
+          return
+        }
+        setNotifications(((data ?? []) as NotificationRow[]).map(mapNotification))
+        setLoading(false)
+      },
+      () => {
+        if (!cancelled) {
+          setNotifications([])
+          setLoading(false)
+        }
+      }
+    )
+
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id, limit])
 
   useEffect(() => {
     const channel = supabase
@@ -93,8 +131,11 @@ export function useNotifications(limit = 10) {
           const notif = mapNotification(row)
           setNotifications((prev) => [notif, ...prev].slice(0, limit))
 
+          const prefs = loadAppPreferences()
           const showToast = TOAST_BY_TYPE[row.type]
-          if (showToast) showToast(row.title, row.message)
+          if (showToast && prefs.notifyToasts) {
+            showToast(row.title, row.message)
+          }
         }
       )
       .subscribe()

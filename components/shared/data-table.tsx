@@ -58,26 +58,26 @@ export function DataTable<T>({
   const displayCount = count ?? filtered.length
 
   return (
-    <div className="overflow-hidden rounded-xl bg-white ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800">
-      <div className="flex flex-col gap-3 border-b border-gray-100 px-4 py-4 sm:px-6 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
+    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-border dark:bg-card dark:ring-border">
+      <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:px-6 sm:flex-row sm:items-center sm:justify-between dark:border-border">
         <div className="flex items-center gap-2">
-          <h3 className="text-base font-semibold text-gray-900 sm:text-lg dark:text-white">
+          <h3 className="text-base font-semibold text-foreground sm:text-lg text-foreground">
             {title}
           </h3>
-          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+          <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground dark:bg-muted dark:text-muted-foreground">
             {displayCount}
           </span>
         </div>
         <div className="flex items-center gap-2">
           {searchable ? (
             <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-transparent focus:ring-2 focus:ring-emerald-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full rounded-lg border border-border bg-muted py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-transparent focus:ring-2 focus:ring-ring dark:border-border dark:bg-muted text-foreground"
               />
             </div>
           ) : null}
@@ -87,13 +87,13 @@ export function DataTable<T>({
 
       <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <table className={cn("w-full", tableMinWidth)}>
-          <thead className="bg-gray-50 dark:bg-gray-800/50">
+          <thead className="bg-muted dark:bg-muted">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
                   className={cn(
-                    "border-b border-gray-100 px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 sm:px-6 dark:border-gray-800 dark:text-gray-400",
+                    "border-b border-border px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground sm:px-6 dark:border-border dark:text-muted-foreground",
                     col.hideBelow === "md" && "hidden md:table-cell",
                     col.hideBelow === "lg" && "hidden lg:table-cell",
                     col.className
@@ -111,8 +111,8 @@ export function DataTable<T>({
               <tr>
                 <td colSpan={columns.length} className="px-6 py-16">
                   <div className="flex flex-col items-center justify-center">
-                    <Inbox className="h-10 w-10 text-gray-300 dark:text-gray-600" />
-                    <p className="mt-3 text-sm text-gray-400">{emptyMessage}</p>
+                    <Inbox className="h-10 w-10 text-muted-foreground dark:text-muted-foreground" />
+                    <p className="mt-3 text-sm text-muted-foreground">{emptyMessage}</p>
                   </div>
                 </td>
               </tr>
@@ -125,16 +125,16 @@ export function DataTable<T>({
                   transition={{ delay: index * 0.04 }}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   className={cn(
-                    "border-b border-gray-50 transition-colors duration-100 dark:border-gray-800/50",
+                    "border-b border-border transition-colors duration-100 dark:border-border/50",
                     onRowClick &&
-                      "cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                      "cursor-pointer hover:bg-muted dark:hover:bg-muted/50"
                   )}
                 >
                   {columns.map((col) => (
                     <td
                       key={col.key}
                       className={cn(
-                        "px-4 py-4 text-sm text-gray-700 sm:px-6 dark:text-gray-300",
+                        "px-4 py-4 text-sm text-foreground sm:px-6 dark:text-muted-foreground",
                         col.hideBelow === "md" && "hidden md:table-cell",
                         col.hideBelow === "lg" && "hidden lg:table-cell",
                         col.className

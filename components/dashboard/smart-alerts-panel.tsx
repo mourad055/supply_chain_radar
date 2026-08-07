@@ -68,18 +68,18 @@ export function SmartAlertsPanel() {
   }
 
   return (
-    <section className="rounded-xl bg-white p-4 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800 sm:p-5">
+    <section className="rounded-xl bg-card p-4 ring-1 ring-border dark:bg-card dark:ring-border sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-emerald-600" />
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+          <Sparkles className="h-5 w-5 text-primary" />
+          <h3 className="text-base font-semibold text-foreground">
             Alertes intelligentes
           </h3>
-          <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+          <span className="rounded-full bg-danger/15 px-2 py-0.5 text-xs font-medium text-danger">
             {criticalAlerts.length}
           </span>
         </div>
-        <div className="flex rounded-lg bg-gray-100 p-1 dark:bg-gray-800">
+        <div className="flex rounded-lg bg-muted p-1 dark:bg-muted">
           {(["alertes", "decisions"] as PanelMode[]).map((m) => (
             <button
               key={m}
@@ -88,8 +88,8 @@ export function SmartAlertsPanel() {
               className={cn(
                 "rounded-md px-3 py-1 text-xs font-medium capitalize",
                 mode === m
-                  ? "bg-white text-gray-900 shadow-sm dark:bg-gray-900 dark:text-white"
-                  : "text-gray-500"
+                  ? "bg-card text-foreground shadow-sm dark:bg-card text-foreground"
+                  : "text-muted-foreground"
               )}
             >
               {m === "alertes" ? "Alertes" : "Décisions IA"}
@@ -101,7 +101,7 @@ export function SmartAlertsPanel() {
       {mode === "alertes" ? (
         <div className="space-y-4">
           {criticalAlerts.length === 0 ? (
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-muted-foreground">
               Aucune alerte critique pour le moment.
             </p>
           ) : (
@@ -112,21 +112,21 @@ export function SmartAlertsPanel() {
               return (
                 <div
                   key={alert.id}
-                  className="rounded-xl border border-gray-100 p-4 dark:border-gray-800"
+                  className="rounded-xl border border-border p-4 dark:border-border"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <StatusBadge variant={alertUrgencyVariant(alert.urgency)} />
-                      <p className="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+                      <p className="mt-2 text-sm font-medium text-foreground">
                         {product?.name ?? `Produit #${alert.productId}`}
                       </p>
-                      <p className="text-xs text-gray-500">{alert.message}</p>
+                      <p className="text-xs text-muted-foreground">{alert.message}</p>
                     </div>
                     <button
                       type="button"
                       disabled={loadingId === alert.id}
                       onClick={() => void runQuickDecision(alert)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-purple-700 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                     >
                       {loadingId === alert.id ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -152,8 +152,8 @@ export function SmartAlertsPanel() {
             })
           )}
           <Link
-            href="/alerts"
-            className="text-sm font-medium text-emerald-600 hover:text-emerald-700"
+            href="/manage/alerts"
+            className="text-sm font-medium text-primary hover:text-primary/90"
           >
             Voir toutes les alertes →
           </Link>
@@ -161,7 +161,7 @@ export function SmartAlertsPanel() {
       ) : (
         <div className="space-y-4">
           {pendingDecisions.length === 0 ? (
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-muted-foreground">
               Lancez une analyse depuis une alerte critique pour voir les
               décisions en attente.
             </p>

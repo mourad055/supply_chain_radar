@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils"
 const RADAR_TILT = -0.6
 const RING_RADII = [3, 5, 7] as const
 const SWEEP_ANGLE = (25 * Math.PI) / 180
-const SWEEP_COLOR = new THREE.Color("#84CC16")
+const SWEEP_COLOR = new THREE.Color("#8B5CF6")
 
 interface RadarGlobe3DProps {
   warehouses: WarehouseGeo[]
@@ -114,7 +114,7 @@ function RadialLines() {
 
   return (
     <lineSegments geometry={geometry}>
-      <lineBasicMaterial color="#0EA5E9" transparent opacity={0.35} />
+      <lineBasicMaterial color="#8B5CF6" transparent opacity={0.35} />
     </lineSegments>
   )
 }
@@ -134,7 +134,7 @@ function CenterPulse() {
     <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]}>
       <ringGeometry args={[0.08, 0.22, 32]} />
       <meshBasicMaterial
-        color="#22D3EE"
+        color="#A78BFA"
         transparent
         opacity={0.4}
         side={THREE.DoubleSide}
@@ -150,7 +150,7 @@ function RadarPlatform() {
         <mesh key={radius} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[radius, radius + 0.035, 56]} />
           <meshBasicMaterial
-            color="#0A4A6E"
+            color="#2E1065"
             transparent
             opacity={0.75}
             side={THREE.DoubleSide}
@@ -161,7 +161,7 @@ function RadarPlatform() {
         <mesh key={`glow-${radius}`} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[radius - 0.02, radius + 0.06, 56]} />
           <meshBasicMaterial
-            color="#0EA5E9"
+            color="#8B5CF6"
             transparent
             opacity={0.08}
             side={THREE.DoubleSide}
@@ -320,7 +320,7 @@ function LogisticsLines() {
   return (
     <group rotation={[RADAR_TILT, 0, 0]}>
       <lineSegments ref={lineRef} geometry={geometry}>
-        <lineBasicMaterial color="#84CC16" transparent opacity={0.55} />
+        <lineBasicMaterial color="#8B5CF6" transparent opacity={0.55} />
       </lineSegments>
     </group>
   )
@@ -334,8 +334,8 @@ function RadarScene({
   return (
     <>
       <ambientLight intensity={0.45} />
-      <pointLight position={[0, 8, 0]} intensity={0.6} color="#0EA5E9" />
-      <pointLight position={[6, 4, 4]} intensity={0.35} color="#10B981" />
+      <pointLight position={[0, 8, 0]} intensity={0.6} color="#8B5CF6" />
+      <pointLight position={[6, 4, 4]} intensity={0.35} color="#A78BFA" />
       <RadarPlatform />
       <LogisticsLines />
       <WarehouseMarkers
@@ -385,7 +385,7 @@ export function RadarGlobe3D({
       className={cn(
         "relative w-full min-w-0 overflow-hidden rounded-2xl",
         RADAR_PANEL_HEIGHT,
-        "radar-stars-panel bg-[#020B18] ring-1 ring-cyan-900/40"
+        "radar-stars-panel bg-[#0c0a12] ring-1 ring-primary/25"
       )}
     >
       {showLoader ? (
@@ -407,7 +407,7 @@ export function RadarGlobe3D({
           stencil: false,
         }}
         onCreated={({ gl }) => {
-          gl.setClearColor("#020B18", 1)
+          gl.setClearColor("#0c0a12", 1)
           requestAnimationFrame(() => {
             requestAnimationFrame(markReady)
           })
@@ -427,7 +427,7 @@ export function RadarGlobe3D({
       />
 
       <div
-        className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-cyan-500/10"
+        className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-primary/15"
         aria-hidden
       />
     </div>

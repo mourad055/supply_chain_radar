@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { motion } from "framer-motion"
 import { ShoppingCart, Loader2, ChevronDown, Plus } from "lucide-react"
 import toast from "react-hot-toast"
@@ -36,11 +37,11 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
 }
 
 const STATUS_BADGE: Record<OrderStatus, string> = {
-  pending: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  confirmed: "bg-blue-50 text-blue-700 ring-blue-600/20",
-  shipped: "bg-purple-50 text-purple-700 ring-purple-600/20",
-  delivered: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  cancelled: "bg-red-50 text-red-700 ring-red-600/20",
+  pending: "bg-warning/15 text-warning ring-warning/25",
+  confirmed: "bg-primary/10 text-primary ring-primary/20",
+  shipped: "bg-accent/15 text-accent ring-accent/25",
+  delivered: "bg-success/15 text-success ring-success/25",
+  cancelled: "bg-danger/15 text-danger ring-danger/25",
 }
 
 const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
@@ -56,6 +57,7 @@ function formatDate(iso: string): string {
 type PageView = "orders" | "transfers"
 
 export default function OrdersPage() {
+  const pathname = usePathname()
   const { profile } = useAuth()
   const { data: products } = useProducts()
   const [orders, setOrders] = useState<PurchaseOrder[]>([])
@@ -63,8 +65,10 @@ export default function OrdersPage() {
   const [error, setError] = useState<string | null>(null)
   const [pageView, setPageView] = useState<PageView>("orders")
   const [tab, setTab] = useState<OrderStatus | "all">("all")
-  const canManage =
+  const canManageRole =
     profile?.role === "admin" || profile?.role === "manager"
+  const forceReadOnly = pathname.startsWith("/ops/")
+  const canManage = canManageRole && !forceReadOnly
   const [detail, setDetail] = useState<PurchaseOrder | null>(null)
   const [updating, setUpdating] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
@@ -209,7 +213,7 @@ export default function OrdersPage() {
               e.stopPropagation()
               setDetail(row)
             }}
-            className="text-xs text-emerald-600 hover:underline"
+            className="text-xs text-primary hover:underline"
           >
             Détail
           </button>
@@ -221,7 +225,7 @@ export default function OrdersPage() {
                 e.stopPropagation()
                 changeStatus(row, NEXT_STATUS[row.status]!)
               }}
-              className="inline-flex items-center gap-0.5 text-xs text-gray-600"
+              className="inline-flex items-center gap-0.5 text-xs text-muted-foreground"
             >
               <ChevronDown className="h-3 w-3" />
               Avancer
@@ -236,12 +240,12 @@ export default function OrdersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50">
-            <ShoppingCart className="h-6 w-6 text-emerald-600" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+            <ShoppingCart className="h-6 w-6 text-primary" />
           </span>
           <div>
             <h1 className="text-xl font-bold sm:text-2xl">Commandes</h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Historique & suivi des achats fournisseurs
             </p>
           </div>
@@ -250,14 +254,14 @@ export default function OrdersPage() {
           {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
           <Link
             href="/suppliers"
-            className="inline-flex flex-1 items-center justify-center rounded-lg px-3 py-2 text-sm text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50 sm:flex-none dark:ring-gray-700"
+            className="inline-flex flex-1 items-center justify-center rounded-lg px-3 py-2 text-sm text-muted-foreground ring-1 ring-border hover:bg-muted sm:flex-none dark:ring-border"
           >
             Fournisseurs
           </Link>
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 sm:flex-none"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 sm:flex-none"
           >
             <Plus className="h-4 w-4" />
             Nouvelle commande
@@ -279,9 +283,9 @@ export default function OrdersPage() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
-            className="rounded-xl bg-white p-4 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800"
+            className="rounded-xl bg-card p-4 ring-1 ring-border dark:bg-card dark:ring-border"
           >
-            <p className="text-xs text-gray-500">{c.label}</p>
+            <p className="text-xs text-muted-foreground">{c.label}</p>
             <p className="mt-1 text-lg font-bold">{c.value}</p>
           </motion.div>
         ))}
@@ -290,20 +294,20 @@ export default function OrdersPage() {
       <SmartDecisionsHistory />
 
       {error ? (
-        <div className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-600/20">
+        <div className="rounded-lg bg-warning/10 px-4 py-3 text-sm text-warning ring-1 ring-warning/20">
           {error}
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-2 border-b border-gray-100 pb-2 dark:border-gray-800">
+      <div className="flex flex-wrap gap-2 border-b border-border pb-2 dark:border-border">
         <button
           type="button"
           onClick={() => setPageView("orders")}
           className={cn(
             "rounded-lg px-4 py-2 text-sm font-medium",
             pageView === "orders"
-              ? "bg-emerald-600 text-white"
-              : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:bg-muted dark:hover:bg-muted"
           )}
         >
           Commandes
@@ -314,8 +318,8 @@ export default function OrdersPage() {
           className={cn(
             "rounded-lg px-4 py-2 text-sm font-medium",
             pageView === "transfers"
-              ? "bg-emerald-600 text-white"
-              : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:bg-muted dark:hover:bg-muted"
           )}
         >
           Transferts
@@ -338,8 +342,8 @@ export default function OrdersPage() {
             className={cn(
               "rounded-lg px-3 py-1.5 text-sm font-medium",
               tab === t.value
-                ? "bg-emerald-600 text-white"
-                : "text-gray-500 hover:bg-gray-100"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-muted"
             )}
           >
             {t.label}
@@ -376,7 +380,7 @@ export default function OrdersPage() {
               {detail.supplierName ? (
                 detail.supplierName
               ) : (
-                <Link href="/suppliers" className="text-emerald-600">
+                <Link href="/suppliers" className="text-primary">
                   #{detail.supplierId}
                 </Link>
               )}

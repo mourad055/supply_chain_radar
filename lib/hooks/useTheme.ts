@@ -7,6 +7,7 @@ export type Theme = "light" | "dark"
 interface UseThemeResult {
   theme: Theme
   toggleTheme: () => void
+  setTheme: (theme: Theme) => void
   isDark: boolean
   /** @deprecated Préférer `isDark` — conservé pour compatibilité */
   mounted: boolean
@@ -36,9 +37,8 @@ export function useTheme(): UseThemeResult {
   )
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false)
 
-  const toggleTheme = useCallback(() => {
+  const applyTheme = useCallback((next: Theme) => {
     const root = document.documentElement
-    const next: Theme = root.classList.contains("dark") ? "light" : "dark"
     root.classList.toggle("dark", next === "dark")
     try {
       localStorage.setItem("theme", next)
@@ -47,9 +47,23 @@ export function useTheme(): UseThemeResult {
     }
   }, [])
 
+  const toggleTheme = useCallback(() => {
+    const root = document.documentElement
+    const next: Theme = root.classList.contains("dark") ? "light" : "dark"
+    applyTheme(next)
+  }, [applyTheme])
+
+  const setTheme = useCallback(
+    (next: Theme) => {
+      applyTheme(next)
+    },
+    [applyTheme]
+  )
+
   return {
     theme,
     toggleTheme,
+    setTheme,
     isDark: theme === "dark",
     mounted,
   }

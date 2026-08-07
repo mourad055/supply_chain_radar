@@ -17,28 +17,29 @@ export function RadarPanelSkeleton({
     <div
       className={cn(
         "relative flex w-full flex-col items-center justify-center overflow-hidden rounded-2xl",
-        "radar-stars-panel bg-[#020B18] ring-1 ring-cyan-900/40",
+        "radar-stars-panel bg-[#0c0a12] ring-1 ring-primary/25",
         RADAR_PANEL_HEIGHT,
         className
       )}
     >
       <div className="relative h-40 w-40 opacity-90">
-        <span className="absolute inset-0 rounded-full border border-cyan-800/50" />
-        <span className="absolute inset-5 rounded-full border border-cyan-700/40" />
-        <span className="absolute inset-10 rounded-full border border-cyan-600/30" />
+        <span className="absolute inset-0 rounded-full border border-primary/30" />
+        <span className="absolute inset-5 rounded-full border border-primary/25" />
+        <span className="absolute inset-10 rounded-full border border-primary/20" />
         <span
           className="absolute inset-0 origin-center animate-[radarSpin_2.5s_linear_infinite]"
           style={{
             background:
-              "conic-gradient(from 0deg, transparent 0deg, rgba(132,204,22,0.5) 28deg, transparent 55deg)",
+              "conic-gradient(from 0deg, transparent 0deg, rgba(139,92,246,0.5) 28deg, transparent 55deg)",
             borderRadius: "50%",
             maskImage: "radial-gradient(circle, black 18%, transparent 72%)",
-            WebkitMaskImage: "radial-gradient(circle, black 18%, transparent 72%)",
+            WebkitMaskImage:
+              "radial-gradient(circle, black 18%, transparent 72%)",
           }}
         />
-        <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400 shadow-[0_0_12px_#22d3ee]" />
+        <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_12px_#8B5CF6]" />
       </div>
-      <p className="mt-5 text-sm font-medium text-cyan-400/80">{label}</p>
+      <p className="mt-5 text-sm font-medium text-primary/80">{label}</p>
     </div>
   )
 }

@@ -39,27 +39,22 @@ export function RadarView() {
     <div
       className={cn(
         "radar-page relative w-full min-h-[calc(100dvh-4rem)] overflow-x-clip pb-20 sm:pb-24 lg:pb-10",
-        isDark ? "bg-gray-950 stars-bg" : "bg-gray-50"
+        isDark ? "bg-[#09090b] stars-bg" : "bg-background"
       )}
     >
       <header className="px-3 pt-3 text-center sm:px-4 sm:pt-6">
-        <p className="mb-1.5 text-[10px] font-semibold tracking-[0.25em] text-cyan-500 sm:mb-2 sm:text-xs sm:tracking-[0.4em]">
+        <p className="mb-1.5 text-[10px] font-semibold tracking-[0.25em] text-primary sm:mb-2 sm:text-xs sm:tracking-[0.4em]">
           SUPPLY CHAIN RADAR
         </p>
         <h1
           className={cn(
-            "mb-2 text-2xl font-bold sm:text-4xl lg:text-5xl",
-            isDark ? "text-white" : "text-gray-900"
+            "mb-2 text-2xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl",
+            isDark ? "text-zinc-50" : "text-foreground"
           )}
         >
           Radar Global 3D
         </h1>
-        <p
-          className={cn(
-            "mx-auto max-w-xl text-sm",
-            isDark ? "text-gray-400" : "text-gray-500"
-          )}
-        >
+        <p className="mx-auto max-w-xl text-sm text-pretty text-muted-foreground">
           Supervision temps réel — cliquez sur un entrepôt pour synchroniser
           radar et carte.
         </p>

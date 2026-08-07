@@ -22,7 +22,7 @@ export function CriticalPredictions() {
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="h-40 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800"
+            className="h-40 animate-pulse rounded-xl bg-muted dark:bg-muted"
           />
         ))}
       </div>
@@ -34,10 +34,10 @@ export function CriticalPredictions() {
   return (
     <section className="mb-6">
       <div className="mb-4 flex items-center gap-2">
-        <h3 className="text-base font-semibold text-gray-900 sm:text-lg dark:text-white">
+        <h3 className="text-base font-semibold text-foreground sm:text-lg">
           Prédictions IA
         </h3>
-        <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700 dark:bg-red-950 dark:text-red-400">
+        <span className="rounded-full bg-danger/10 px-2.5 py-0.5 text-xs font-medium text-danger dark:bg-danger/15 dark:text-danger">
           {critical.length} critique{critical.length > 1 ? "s" : ""}
         </span>
       </div>
@@ -54,40 +54,40 @@ export function CriticalPredictions() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.08 }}
-              className="rounded-xl bg-red-50 p-4 ring-1 ring-red-200 dark:bg-red-950/30 dark:ring-red-900"
+              className="rounded-xl bg-danger/10 p-4 ring-1 ring-danger/30 dark:bg-danger/10 dark:ring-danger/30"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-semibold text-gray-900 dark:text-white">
+                  <p className="font-semibold text-foreground">
                     {p.productName}
                   </p>
-                  <p className="text-xs text-gray-500">{p.warehouseName}</p>
+                  <p className="text-xs text-muted-foreground">{p.warehouseName}</p>
                 </div>
                 <span
                   className={cn(
                     "rounded-full px-2 py-0.5 text-[10px] font-medium uppercase",
                     p.urgencyLevel === "critique"
-                      ? "bg-red-600 text-white"
-                      : "bg-amber-100 text-amber-800"
+                      ? "bg-danger text-primary-foreground"
+                      : "bg-warning/15 text-warning"
                   )}
                 >
                   {p.urgencyLevel}
                 </span>
               </div>
 
-              <p className="mt-3 text-2xl font-bold text-red-600">
+              <p className="mt-3 text-2xl font-bold text-danger">
                 Rupture dans {days} j
               </p>
-              <p className="text-xs text-gray-600 dark:text-gray-400">
+              <p className="text-xs text-muted-foreground dark:text-muted-foreground">
                 Consommation : {p.dailyConsumption} unités/jour
               </p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 Confiance : {p.confidenceScore}%
               </p>
 
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-red-100 dark:bg-red-900">
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-danger/15 dark:bg-danger/20">
                 <motion.div
-                  className="h-full rounded-full bg-red-500"
+                  className="h-full rounded-full bg-danger"
                   initial={{ width: 0 }}
                   animate={{ width: `${fillPct}%` }}
                   transition={{ duration: 0.6 }}
@@ -97,7 +97,7 @@ export function CriticalPredictions() {
               <button
                 type="button"
                 onClick={() => setOrderTarget(p)}
-                className="mt-3 w-full rounded-lg bg-red-600 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+                className="mt-3 w-full rounded-lg bg-danger py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-danger/90"
               >
                 Commander maintenant
               </button>

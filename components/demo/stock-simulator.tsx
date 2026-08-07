@@ -2,7 +2,10 @@
 
 import { useState } from "react"
 import toast from "react-hot-toast"
+import { FlaskConical, Loader2 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
+import { invalidateCache } from "@/lib/cache"
+import { syncWarehouseCurrentStock } from "@/lib/queries"
 import { getSupplyChainAgent } from "@/lib/agent/supply-chain-agent"
 import { fetchSmartDecision } from "@/lib/smart-order-client"
 import { SmartDecisionCard } from "@/components/orders/smart-decision-card"
@@ -46,6 +49,9 @@ export function StockSimulator() {
         .update({ quantity: stockLevel })
         .eq("id", productId)
 
+      await syncWarehouseCurrentStock(Number(warehouseId))
+      invalidateCache()
+
       await supabase.from("alerts").insert({
         product_id: productId,
         warehouse_id: warehouseId,
@@ -79,26 +85,27 @@ export function StockSimulator() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-24 left-4 z-40 rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-amber-600 lg:bottom-6"
+        className="fixed bottom-24 left-4 z-40 inline-flex items-center gap-2 rounded-full bg-warning px-4 py-2.5 text-sm font-semibold text-background shadow-[var(--shadow-card-hover)] hover:bg-warning/90 lg:bottom-6"
       >
-        🎮 Simuler une crise
+        <FlaskConical className="h-4 w-4" />
+        Simuler une crise
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-900">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-[var(--shadow-card-hover)]">
+            <h2 className="text-lg font-bold text-foreground">
               Simulateur de crise logistique
             </h2>
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-muted-foreground">
               Réservé admin — démo hackathon
             </p>
 
             <div className="mt-4 space-y-3">
-              <label className="block text-sm">
+              <label className="block text-sm font-medium text-foreground">
                 Entrepôt
                 <select
-                  className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800"
+                  className="mt-1 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/30"
                   value={warehouseId}
                   onChange={(e) => {
                     setWarehouseId(Number(e.target.value) || "")
@@ -114,10 +121,10 @@ export function StockSimulator() {
                 </select>
               </label>
 
-              <label className="block text-sm">
+              <label className="block text-sm font-medium text-foreground">
                 Produit
                 <select
-                  className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800"
+                  className="mt-1 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/30 disabled:opacity-50"
                   value={productId}
                   onChange={(e) => {
                     const id = Number(e.target.value)
@@ -136,7 +143,7 @@ export function StockSimulator() {
                 </select>
               </label>
 
-              <label className="block text-sm">
+              <label className="block text-sm font-medium text-foreground">
                 Niveau de stock : {stockLevel}
                 <input
                   type="range"
@@ -147,7 +154,7 @@ export function StockSimulator() {
                   }
                   value={stockLevel}
                   onChange={(e) => setStockLevel(Number(e.target.value))}
-                  className="mt-2 w-full"
+                  className="mt-2 w-full accent-[var(--primary)]"
                 />
               </label>
             </div>
@@ -157,14 +164,17 @@ export function StockSimulator() {
                 type="button"
                 disabled={loading || !productId}
                 onClick={() => void triggerCrisis()}
-                className="flex-1 rounded-lg bg-red-600 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                className="scr-btn flex-1 bg-danger text-background hover:bg-danger/90 disabled:opacity-50"
               >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : null}
                 {loading ? "En cours…" : "Déclencher la crise"}
               </button>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-4 py-2 text-sm text-gray-500 hover:bg-gray-100"
+                className="scr-btn scr-btn--ghost"
               >
                 Fermer
               </button>

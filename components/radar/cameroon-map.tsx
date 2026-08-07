@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import {
   MapContainer,
   TileLayer,
@@ -128,7 +128,7 @@ function PopupContent({ warehouse }: { warehouse: WarehouseGeo }) {
         {warehouse.capacity.toLocaleString("fr-FR")}
       </p>
       <p>Remplissage : {warehouse.fillRate}%</p>
-      <div className="h-2 overflow-hidden rounded-full bg-gray-700/30">
+      <div className="h-2 overflow-hidden rounded-full bg-zinc-700/40">
         <div
           className="h-full rounded-full"
           style={{
@@ -148,13 +148,13 @@ export function CameroonMap({
   onSelect,
 }: CameroonMapProps) {
   const { isDark } = useTheme()
-  const [mounted, setMounted] = useState(false)
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  )
   const [showLoader, setShowLoader] = useState(true)
   const [fading, setFading] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   const hideLoader = useCallback(() => {
     setFading(true)
@@ -183,9 +183,9 @@ export function CameroonMap({
   return (
     <div
       className={cn(
-        "relative w-full min-w-0 overflow-hidden rounded-2xl ring-1 ring-cyan-900/40",
+        "relative w-full min-w-0 overflow-hidden rounded-2xl ring-1 ring-primary/25",
         RADAR_PANEL_HEIGHT,
-        isDark ? "bg-[#020B18]" : "bg-slate-100"
+        isDark ? "bg-[#0c0a12]" : "bg-muted"
       )}
     >
       {showLoader ? (
@@ -218,7 +218,7 @@ export function CameroonMap({
               key={i}
               positions={positions}
               pathOptions={{
-                color: "#84CC16",
+                color: "#8B5CF6",
                 opacity: 0.65,
                 weight: 2.5,
                 dashArray: "7, 9",
@@ -242,11 +242,11 @@ export function CameroonMap({
           ))}
         </MapContainer>
       ) : (
-        <div className="h-full min-h-[520px] w-full bg-[#020B18]" aria-hidden />
+        <div className="h-full min-h-[520px] w-full bg-[#0c0a12]" aria-hidden />
       )}
 
       <div
-        className="pointer-events-none absolute inset-0 z-[5] rounded-2xl ring-1 ring-inset ring-cyan-500/10"
+        className="pointer-events-none absolute inset-0 z-[5] rounded-2xl ring-1 ring-inset ring-primary/15"
         aria-hidden
       />
     </div>

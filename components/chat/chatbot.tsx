@@ -141,7 +141,7 @@ export function Chatbot() {
       <motion.button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="fixed z-40 flex size-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xl sm:size-14 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-[calc(1rem+env(safe-area-inset-right,0px))]"
+        className="fixed z-40 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl sm:size-14 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-[calc(1rem+env(safe-area-inset-right,0px))]"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         aria-label="Ouvrir RADAR"
@@ -152,20 +152,22 @@ export function Chatbot() {
       <AnimatePresence>
         {open ? (
           <motion.div
-            className="fixed z-50 flex flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800 inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] h-[min(500px,calc(100dvh-7rem))] max-h-[min(500px,calc(100dvh-7rem))] sm:inset-x-auto sm:right-[calc(1.5rem+env(safe-area-inset-right,0px))] sm:w-[min(24rem,calc(100vw-2rem))] sm:max-w-96"
+            className="fixed z-50 flex flex-col overflow-hidden rounded-2xl bg-card shadow-2xl ring-1 ring-border dark:bg-card dark:ring-border inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] h-[min(500px,calc(100dvh-7rem))] max-h-[min(500px,calc(100dvh-7rem))] sm:inset-x-auto sm:right-[calc(1.5rem+env(safe-area-inset-right,0px))] sm:w-[min(24rem,calc(100vw-2rem))] sm:max-w-96"
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             style={{ transformOrigin: "bottom right" }}
           >
-            <header className="bg-emerald-600 px-4 py-3">
+            <header className="bg-primary px-4 py-3">
               <div className="flex items-center gap-3">
-                <span className="flex size-8 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-white">
+                <span className="flex size-8 items-center justify-center rounded-full bg-success text-sm font-bold text-primary-foreground">
                   R
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-white">RADAR</p>
-                  <p className="text-xs text-emerald-100">
+                  <p className="text-sm font-semibold text-primary-foreground">
+                    RADAR
+                  </p>
+                  <p className="text-xs text-primary-foreground/75">
                     {mode === "expertise"
                       ? CHAT_MODES.expertise.subtitle
                       : CHAT_MODES.assistant.subtitle}
@@ -174,13 +176,13 @@ export function Chatbot() {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded-lg p-1 text-white/90 hover:bg-emerald-700"
+                  className="rounded-lg p-1 text-primary-foreground/90 hover:bg-primary/90"
                   aria-label="Fermer"
                 >
                   <X className="size-5" />
                 </button>
               </div>
-              <div className="mt-2 flex gap-1 rounded-lg bg-emerald-700/50 p-1">
+              <div className="mt-2 flex gap-1 rounded-lg bg-primary/50 p-1">
                 {(["assistant", "expertise"] as ChatMode[]).map((m) => (
                   <button
                     key={m}
@@ -189,8 +191,8 @@ export function Chatbot() {
                     className={cn(
                       "flex-1 rounded-md px-2 py-1 text-xs font-medium capitalize",
                       mode === m
-                        ? "bg-white text-emerald-700 shadow-sm"
-                        : "text-emerald-100"
+                        ? "bg-card text-primary shadow-sm"
+                        : "text-primary-foreground"
                     )}
                   >
                     {CHAT_MODES[m].label}
@@ -203,7 +205,7 @@ export function Chatbot() {
               {messages.map((m, i) =>
                 m.role === "user" ? (
                   <div key={i} className="flex justify-end">
-                    <p className="max-w-[80%] rounded-2xl rounded-br-sm bg-emerald-600 px-4 py-2.5 text-sm text-white">
+                    <p className="max-w-[80%] rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-sm text-primary-foreground">
                       {m.content}
                     </p>
                   </div>
@@ -215,26 +217,26 @@ export function Chatbot() {
                           "flex size-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold",
                           m.isRag
                             ? "bg-green-100 text-green-700"
-                            : "bg-emerald-100 text-emerald-700"
+                            : "bg-primary/10 text-primary"
                         )}
                       >
                         R
                       </span>
                       <div className="max-w-[80%]">
-                        <p className="rounded-2xl rounded-bl-sm bg-gray-100 px-4 py-2.5 text-sm text-gray-900 dark:bg-gray-800 dark:text-white">
+                        <p className="rounded-2xl rounded-bl-sm bg-muted px-4 py-2.5 text-sm text-foreground dark:bg-muted text-foreground">
                           {stripActionTags(m.content)}
                         </p>
                         <ChatActionButtons content={m.content} />
                         {m.sources && m.sources.length > 0 ? (
                           <div className="mt-2">
-                            <p className="mb-1 text-[10px] text-gray-400">
+                            <p className="mb-1 text-[10px] text-muted-foreground">
                               Sources :
                             </p>
                             <div className="flex flex-wrap gap-1">
                               {m.sources.map((s, j) => (
                                 <span
                                   key={j}
-                                  className="rounded bg-blue-50 px-2 py-0.5 text-[10px] text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                                  className="rounded bg-accent/10 px-2 py-0.5 text-[10px] text-accent dark:bg-accent/15 dark:text-accent"
                                   title={`Score ${s.relevanceScore}`}
                                 >
                                   {s.title}
@@ -250,12 +252,12 @@ export function Chatbot() {
               )}
               {loading ? (
                 <div className="flex justify-start">
-                  <div className="rounded-2xl bg-gray-100 px-4 py-3 dark:bg-gray-800">
+                  <div className="rounded-2xl bg-muted px-4 py-3 dark:bg-muted">
                     <span className="inline-flex gap-1">
                       {[0, 0.2, 0.4].map((delay) => (
                         <span
                           key={delay}
-                          className="size-2 animate-bounce rounded-full bg-gray-400"
+                          className="size-2 animate-bounce rounded-full bg-muted-foreground"
                           style={{ animationDelay: `${delay}s` }}
                         />
                       ))}
@@ -273,7 +275,7 @@ export function Chatbot() {
                     key={s}
                     type="button"
                     onClick={() => sendMessage(s)}
-                    className="cursor-pointer rounded-full bg-emerald-50 px-3 py-1.5 text-xs text-emerald-700 hover:bg-emerald-100"
+                    className="cursor-pointer rounded-full bg-primary/10 px-3 py-1.5 text-xs text-primary hover:bg-primary/10"
                   >
                     {s}
                   </button>
@@ -281,7 +283,7 @@ export function Chatbot() {
               </div>
             ) : null}
 
-            <div className="flex items-end gap-2 border-t border-gray-100 p-3 dark:border-gray-800">
+            <div className="flex items-end gap-2 border-t border-border p-3 dark:border-border">
               <textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -292,14 +294,14 @@ export function Chatbot() {
                     ? "Posez une question sur la logistique…"
                     : "Posez votre question…"
                 }
-                className="max-h-24 min-h-[40px] flex-1 resize-none rounded-xl border-0 bg-gray-50 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 dark:bg-gray-800 dark:text-white"
+                className="max-h-24 min-h-[40px] flex-1 resize-none rounded-xl border-0 bg-muted px-3 py-2.5 text-sm focus:ring-2 focus:ring-ring dark:bg-muted text-foreground"
               />
               <button
                 type="button"
                 onClick={() => sendMessage(input)}
                 disabled={!input.trim() || loading}
                 className={cn(
-                  "rounded-xl bg-emerald-600 p-2.5 text-white",
+                  "rounded-xl bg-primary p-2.5 text-primary-foreground",
                   (!input.trim() || loading) && "opacity-50"
                 )}
                 aria-label="Envoyer"
@@ -325,7 +327,7 @@ function ChatActionButtons({ content }: { content: string }) {
           <Link
             key={i}
             href="/orders"
-            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+            className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
           >
             Commander {a.productName}
             {a.quantity ? ` (${a.quantity})` : ""}
@@ -334,7 +336,7 @@ function ChatActionButtons({ content }: { content: string }) {
           <Link
             key={i}
             href="/dashboard"
-            className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+            className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
           >
             Voir le rapport
           </Link>

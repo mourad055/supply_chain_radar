@@ -18,11 +18,20 @@ import {
   toPredictMovement,
 } from "@/lib/predict-service"
 import { getSuppliers } from "@/lib/supplier-service"
+import { requireRole } from "@/lib/auth-server"
 import { USER_MSG, logError } from "@/lib/user-errors"
 import type { ApiResult, SmartOrderDecision } from "@/types"
 
 export async function POST(request: Request) {
   try {
+    const auth = await requireRole("operator")
+    if (!auth.ok) {
+      return NextResponse.json(
+        { success: false, data: null, message: auth.message } satisfies ApiResult<SmartOrderDecision>,
+        { status: auth.status }
+      )
+    }
+
     const body = (await request.json()) as {
       productId?: number
       warehouseId?: number

@@ -27,8 +27,8 @@ export function WarehouseInfoCard({ warehouse }: WarehouseInfoCardProps) {
           className={cn(
             "w-full rounded-2xl border px-4 py-3 backdrop-blur-md sm:px-6 sm:py-4",
             isDark
-              ? "border-cyan-800/50 bg-[#0A1628]/90 text-white shadow-[0_0_30px_rgba(14,165,233,0.15)]"
-              : "border-gray-200 bg-white/95 text-gray-900 shadow-xl"
+              ? "border-primary/35 bg-[#0c0a12]/90 text-zinc-100 shadow-[0_0_30px_rgba(109,40,217,0.2)]"
+              : "border-border bg-card/95 text-foreground shadow-[var(--shadow-card-hover)]"
           )}
         >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -38,40 +38,19 @@ export function WarehouseInfoCard({ warehouse }: WarehouseInfoCardProps) {
 
           <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
             <div>
-              <p
-                className={cn(
-                  "text-xs",
-                  isDark ? "text-gray-400" : "text-gray-500"
-                )}
-              >
-                Remplissage
-              </p>
+              <p className="text-xs text-muted-foreground">Remplissage</p>
               <p className="text-base font-semibold sm:text-lg">
                 {warehouse.fillRate}%
               </p>
             </div>
             <div>
-              <p
-                className={cn(
-                  "text-xs",
-                  isDark ? "text-gray-400" : "text-gray-500"
-                )}
-              >
-                Stock
-              </p>
+              <p className="text-xs text-muted-foreground">Stock</p>
               <p className="text-base font-semibold sm:text-lg">
                 {warehouse.currentStock.toLocaleString("fr-FR")}
               </p>
             </div>
             <div>
-              <p
-                className={cn(
-                  "text-xs",
-                  isDark ? "text-gray-400" : "text-gray-500"
-                )}
-              >
-                Alertes
-              </p>
+              <p className="text-xs text-muted-foreground">Alertes</p>
               <p className="text-base font-semibold sm:text-lg">
                 {warehouse.criticalAlerts}
               </p>
@@ -82,7 +61,7 @@ export function WarehouseInfoCard({ warehouse }: WarehouseInfoCardProps) {
             <div
               className={cn(
                 "h-2 overflow-hidden rounded-full",
-                isDark ? "bg-gray-800" : "bg-gray-100"
+                isDark ? "bg-zinc-800" : "bg-muted"
               )}
             >
               <motion.div
@@ -97,7 +76,7 @@ export function WarehouseInfoCard({ warehouse }: WarehouseInfoCardProps) {
 
           <Link
             href={`/warehouses/${warehouse.id}`}
-            className="mt-4 inline-flex items-center gap-1 rounded-lg bg-cyan-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-cyan-500"
+            className="mt-4 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Voir détail
             <ArrowRight className="h-3.5 w-3.5" />

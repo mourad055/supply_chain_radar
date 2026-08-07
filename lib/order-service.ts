@@ -1,5 +1,5 @@
+import { resolveDb, type DbClient } from "@/lib/db-client"
 import { supabase } from "@/lib/supabase"
-import { invalidateCache } from "@/lib/cache"
 import { calculateOrderCost } from "@/lib/dapi-service"
 import {
   analyzeProduct,
@@ -11,6 +11,7 @@ import {
   getProductById,
   getWarehouses,
 } from "@/lib/queries"
+import { invalidateCache } from "@/lib/cache"
 import { getSuppliers as fetchSuppliers } from "@/lib/supplier-service"
 import { USER_MSG, logError } from "@/lib/user-errors"
 import type {
@@ -136,15 +137,18 @@ export async function getOrders(
 }
 
 export async function createOrder(
-  orderData: CreateOrderInput
+  orderData: CreateOrderInput,
+  db?: DbClient
 ): Promise<ApiResult<PurchaseOrder>> {
   try {
+    const client = resolveDb(db)
     const cost = await calculateOrderCost(
       orderData.productId,
-      orderData.quantity
+      orderData.quantity,
+      client
     )
 
-    const { data, error } = await supabase
+    const { data, error } = await client
       .from("purchase_orders")
       .insert({
         order_number: generateOrderNumber(),

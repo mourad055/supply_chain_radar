@@ -2,8 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { Bell, Sparkles } from "lucide-react"
-import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
-import { SidePanel } from "@/components/shared/side-panel"
+import { MasterDetail } from "@/components/shared/master-detail"
 import {
   StatusBadge,
   alertUrgencyVariant,
@@ -41,8 +40,7 @@ export default function AlertsPage() {
   const { data: products } = useProducts()
   const { data: warehouses } = useWarehouses()
   const [filter, setFilter] = useState<UrgencyFilter>("all")
-  const [panelOpen, setPanelOpen] = useState(false)
-  const [selected, setSelected] = useState<Alert | null>(null)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
 
   const productNames = useMemo(
     () => new Map(products.map((p) => [p.id, p.name])),
@@ -63,94 +61,23 @@ export default function AlertsPage() {
     [alerts, filter]
   )
 
-  function openAnalyze(alert: Alert) {
-    setSelected(alert)
-    setPanelOpen(true)
-  }
-
-  const columns: DataTableColumn<Alert>[] = [
-    {
-      key: "product",
-      header: "Produit",
-      cell: (row) => (
-        <span className="font-medium text-gray-900 dark:text-white">
-          {productNames.get(row.productId) ?? `#${row.productId}`}
-        </span>
-      ),
-    },
-    {
-      key: "warehouse",
-      header: "Entrepôt",
-      hideBelow: "md",
-      cell: (row) =>
-        warehouseNames.get(row.warehouseId) ?? `#${row.warehouseId}`,
-    },
-    {
-      key: "message",
-      header: "Message",
-      hideBelow: "md",
-      cell: (row) => (
-        <span className="max-w-xs truncate">{row.message}</span>
-      ),
-    },
-    {
-      key: "urgency",
-      header: "Urgence",
-      cell: (row) => (
-        <StatusBadge
-          variant={alertUrgencyVariant(row.urgency)}
-          label={URGENCY_LABEL[row.urgency]}
-        />
-      ),
-    },
-    {
-      key: "date",
-      header: "Date",
-      hideBelow: "md",
-      cell: (row) => (
-        <span className="text-gray-500">{formatDate(row.createdAt)}</span>
-      ),
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      cell: (row) => (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            openAnalyze(row)
-          }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 transition-colors hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-400"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          Analyser
-        </button>
-      ),
-    },
-  ]
-
-  const selectedProduct = selected
-    ? productsById.get(selected.productId)
-    : undefined
-
   return (
-    <div className="space-y-6">
+    <div className="scr-page">
       <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950">
-          <Bell className="h-6 w-6 text-emerald-600" />
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+          <Bell className="h-6 w-6 text-primary" />
         </span>
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">
+            <h1 className="text-xl font-bold text-foreground sm:text-2xl">
               Alertes
             </h1>
-            <p className="text-sm text-gray-500">
-              Suivi des alertes actives par urgence
+            <p className="text-sm text-muted-foreground">
+              Lister → sélectionner → analyser
             </p>
           </div>
           {alerts.length > 0 ? (
-            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-red-500 px-2 text-xs font-medium text-white">
+            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-danger px-2 text-xs font-medium text-background">
               {alerts.length}
             </span>
           ) : null}
@@ -162,12 +89,15 @@ export default function AlertsPage() {
           <button
             key={tab.value}
             type="button"
-            onClick={() => setFilter(tab.value)}
+            onClick={() => {
+              setFilter(tab.value)
+              setSelectedId(null)
+            }}
             className={cn(
               "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150",
               filter === tab.value
-                ? "bg-emerald-600 text-white"
-                : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
             {tab.label}
@@ -175,108 +105,106 @@ export default function AlertsPage() {
         ))}
       </div>
 
-      {error ? (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
-          {error}
-        </div>
-      ) : (
-        <>
-          <div className="flex flex-col gap-3 md:hidden">
-            {loading ? (
-              Array.from({ length: 4 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-28 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800"
-                />
-              ))
-            ) : filtered.length === 0 ? (
-              <p className="py-8 text-center text-sm text-gray-400">
-                Aucune alerte pour ce filtre.
+      <MasterDetail
+        items={filtered}
+        getId={(a) => a.id}
+        selectedId={selectedId}
+        onSelect={(a) => setSelectedId(a.id)}
+        loading={loading}
+        error={error}
+        emptyTitle="Aucune alerte pour ce filtre"
+        emptyDescription="Les nouvelles alertes apparaîtront ici dès qu’un seuil est franchi."
+        masterHeader={
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-foreground">
+              Liste ({filtered.length})
+            </p>
+          </div>
+        }
+        renderItem={(alert) => (
+          <div className="space-y-1.5">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-sm font-medium text-foreground">
+                {productNames.get(alert.productId) ?? `#${alert.productId}`}
               </p>
-            ) : (
-              filtered.map((alert) => (
-                <article
-                  key={alert.id}
-                  className="rounded-xl bg-white p-4 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-medium text-gray-900 dark:text-white">
-                      {productNames.get(alert.productId) ??
-                        `#${alert.productId}`}
-                    </p>
-                    <StatusBadge
-                      variant={alertUrgencyVariant(alert.urgency)}
-                      label={URGENCY_LABEL[alert.urgency]}
-                    />
-                  </div>
-                  <p className="mt-2 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">
-                    {alert.message}
+              <StatusBadge
+                variant={alertUrgencyVariant(alert.urgency)}
+                label={URGENCY_LABEL[alert.urgency]}
+                compact
+              />
+            </div>
+            <p className="line-clamp-2 text-xs text-muted-foreground">
+              {alert.message}
+            </p>
+            <p className="text-[10px] text-muted-foreground">
+              {warehouseNames.get(alert.warehouseId) ??
+                `#${alert.warehouseId}`}{" "}
+              · {formatDate(alert.createdAt)}
+            </p>
+          </div>
+        )}
+        renderDetail={(alert) => {
+          const product = productsById.get(alert.productId)
+          return (
+            <div className="space-y-5">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-semibold text-foreground">
+                    {productNames.get(alert.productId) ??
+                      `#${alert.productId}`}
+                  </h2>
+                  <StatusBadge
+                    variant={alertUrgencyVariant(alert.urgency)}
+                    label={URGENCY_LABEL[alert.urgency]}
+                  />
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {warehouseNames.get(alert.warehouseId) ??
+                    `Entrepôt #${alert.warehouseId}`}{" "}
+                  · {formatDate(alert.createdAt)}
+                </p>
+              </div>
+
+              <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Message
+                  </dt>
+                  <dd className="mt-1 text-foreground">{alert.message}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Urgence
+                  </dt>
+                  <dd className="mt-1 capitalize text-foreground">
+                    {alert.urgency}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="rounded-xl border border-border bg-accent/5 p-4">
+                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <Sparkles className="h-4 w-4 text-accent" />
+                  Analyse IA
+                </div>
+                {product ? (
+                  <AIPredictCard
+                    product={product}
+                    warehouseName={
+                      warehouseNames.get(alert.warehouseId) ??
+                      "Entrepôt inconnu"
+                    }
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Produit introuvable pour cette alerte.
                   </p>
-                  <div className="mt-3 flex items-center justify-between text-xs text-gray-400">
-                    <span>
-                      {warehouseNames.get(alert.warehouseId) ??
-                        `#${alert.warehouseId}`}
-                    </span>
-                    <span>{formatDate(alert.createdAt)}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => openAnalyze(alert)}
-                    className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-50 py-2 text-xs font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-400"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Analyser
-                  </button>
-                </article>
-              ))
-            )}
-          </div>
-
-          <div className="hidden md:block">
-            <DataTable
-              title="Liste des alertes"
-              count={filtered.length}
-              columns={columns}
-              data={filtered}
-              loading={loading}
-              searchable
-              searchPlaceholder="Filtrer par message, produit…"
-              searchFilter={(row, q) => {
-                const msg = row.message.toLowerCase()
-                const prod = (
-                  productNames.get(row.productId) ?? ""
-                ).toLowerCase()
-                const wh = (
-                  warehouseNames.get(row.warehouseId) ?? ""
-                ).toLowerCase()
-                return msg.includes(q) || prod.includes(q) || wh.includes(q)
-              }}
-              onRowClick={openAnalyze}
-              emptyMessage="Aucune alerte pour ce filtre."
-              getRowKey={(row) => row.id}
-            />
-          </div>
-        </>
-      )}
-
-      <SidePanel
-        isOpen={panelOpen}
-        onClose={() => setPanelOpen(false)}
-        title="Analyse IA"
-      >
-        {selected && selectedProduct ? (
-          <AIPredictCard
-            product={selectedProduct}
-            warehouseName={
-              warehouseNames.get(selected.warehouseId) ?? "Entrepôt inconnu"
-            }
-          />
-        ) : selected ? (
-          <p className="text-sm text-gray-500">
-            Produit introuvable pour cette alerte.
-          </p>
-        ) : null}
-      </SidePanel>
+                )}
+              </div>
+            </div>
+          )
+        }}
+      />
     </div>
   )
 }

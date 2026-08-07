@@ -36,11 +36,12 @@ const TREND_CONFIG: Record<
 }
 
 // Couleur de la jauge selon le score (lisible sur les deux thèmes).
+// Couleurs hex alignées sur les tokens (SVG / stroke n’accepte pas var(--…)).
 function scoreColor(score: number): string {
-  if (score >= 75) return "#10b981"
-  if (score >= 50) return "#6366f1"
-  if (score >= 25) return "#f59e0b"
-  return "#ef4444"
+  if (score >= 75) return "#067647" // success
+  if (score >= 50) return "#6d28d9" // primary
+  if (score >= 25) return "#b54708" // warning
+  return "#b42318" // danger
 }
 
 function ScoreGauge({ score }: { score: number }) {
@@ -127,7 +128,7 @@ export function GlobalReportButton() {
         type="button"
         onClick={handleGenerate}
         disabled={loading || !kpis}
-        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors duration-150 hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" />

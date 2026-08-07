@@ -5,7 +5,14 @@ import { motion } from "framer-motion"
 import { Navbar } from "@/components/shared/navbar"
 import { Chatbot } from "@/components/chat/chatbot"
 import { StockSimulator } from "@/components/demo/stock-simulator"
+import { RoleShell } from "@/components/shell/role-shell"
+import { useAuth } from "@/lib/hooks/useAuth"
 import { getCacheTimestamp, useOnlineStatus } from "@/lib/offline-cache"
+import {
+  getSpaceFromPath,
+  shellSpaceForLegacy,
+  type AppSpace,
+} from "@/lib/rbac"
 
 function OfflineBanner() {
   const online = useOnlineStatus()
@@ -18,39 +25,69 @@ function OfflineBanner() {
     : "cache local"
 
   return (
-    <div className="bg-amber-500 py-2 text-center text-sm text-white">
-      ⚠️ Mode hors-ligne — Données du {label}
+    <div className="bg-warning py-2 text-center text-sm text-background">
+      Mode hors-ligne — Données du {label}
     </div>
+  )
+}
+
+function RoleExtras({ space }: { space: AppSpace }) {
+  return (
+    <>
+      {(space === "ops" || space === "manage") && <Chatbot />}
+      {/* Simulateur de crise : admin uniquement (Phase D) */}
+      {space === "admin" && <StockSimulator />}
+    </>
   )
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const isAuthRoute = pathname.startsWith("/login")
+  const { profile, loading: authLoading } = useAuth()
+  const isAuthRoute =
+    pathname.startsWith("/login") || pathname.startsWith("/register")
   const isLandingRoute = pathname === "/"
-  const isRadarRoute = pathname.startsWith("/radar")
+  const roleSpace = getSpaceFromPath(pathname)
 
   if (isAuthRoute || isLandingRoute) {
     return <>{children}</>
   }
 
+  // Homes /layouts d’espace : RoleShell déjà fourni par layout.tsx
+  if (roleSpace) {
+    return (
+      <>
+        {children}
+        <RoleExtras space={roleSpace} />
+      </>
+    )
+  }
+
+  // Routes legacy : conserver le shell du rôle (Phase B → C)
+  if (!authLoading && profile) {
+    const space = shellSpaceForLegacy(profile.role, pathname)
+    return (
+      <>
+        <RoleShell space={space}>{children}</RoleShell>
+        <RoleExtras space={space} />
+      </>
+    )
+  }
+
+  // Fallback (chargement auth / hors profil) : navbar historique
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--bg-app)]">
       <OfflineBanner />
       <Navbar />
-      {isRadarRoute ? (
-        <main className="mx-auto w-full max-w-none px-0 py-0">{children}</main>
-      ) : (
-        <motion.main
-          key={pathname}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
-          className="mx-auto w-full max-w-[1440px] px-3 py-4 pb-20 sm:px-4 sm:py-5 sm:pb-24 lg:px-6 lg:py-6 lg:pb-6"
-        >
-          {children}
-        </motion.main>
-      )}
+      <motion.main
+        key={pathname}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+        className="mx-auto w-full max-w-[var(--scr-content-width)] px-[var(--scr-page-padding-x)] py-[var(--scr-page-padding-y)] pb-20 lg:pb-6"
+      >
+        {children}
+      </motion.main>
       <Chatbot />
       <StockSimulator />
     </div>

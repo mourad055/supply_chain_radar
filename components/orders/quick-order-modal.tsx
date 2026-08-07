@@ -111,7 +111,7 @@ export function QuickOrderModal({
         <DialogTitle className="flex flex-wrap items-center gap-2">
           Commander : {productName}
           {prediction.urgencyLevel === "critique" ? (
-            <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs text-white">
+            <span className="rounded-full bg-danger px-2 py-0.5 text-xs text-primary-foreground">
               Urgent
             </span>
           ) : null}
@@ -123,34 +123,34 @@ export function QuickOrderModal({
           onSubmit={handleSubmit}
           className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto"
         >
-          <div className="rounded-xl bg-amber-50 p-4 dark:bg-amber-950/30">
-            <p className="mb-2 text-xs font-medium text-amber-800 dark:text-amber-400">
+          <div className="rounded-xl bg-warning/10 p-4 dark:bg-warning/10">
+            <p className="mb-2 text-xs font-medium text-warning dark:text-warning">
               Résumé prédiction — {warehouseName}
             </p>
             <div className="grid grid-cols-3 gap-2 text-center">
               <div>
-                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                <p className="text-lg font-bold text-foreground">
                   {daysLabel}
                 </p>
-                <p className="text-[10px] text-gray-500">jours restants</p>
+                <p className="text-[10px] text-muted-foreground">jours restants</p>
               </div>
               <div>
-                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                <p className="text-lg font-bold text-foreground">
                   {prediction.dailyConsumption}
                 </p>
-                <p className="text-[10px] text-gray-500">unités/jour</p>
+                <p className="text-[10px] text-muted-foreground">unités/jour</p>
               </div>
               <div>
-                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                <p className="text-lg font-bold text-foreground">
                   {prediction.confidenceScore}%
                 </p>
-                <div className="mx-auto mt-1 h-1.5 w-full max-w-[60px] overflow-hidden rounded-full bg-gray-200">
+                <div className="mx-auto mt-1 h-1.5 w-full max-w-[60px] overflow-hidden rounded-full bg-muted">
                   <div
                     className={cn(
                       "h-full rounded-full",
                       prediction.confidenceScore >= 70
-                        ? "bg-emerald-500"
-                        : "bg-amber-500"
+                        ? "bg-success"
+                        : "bg-warning"
                     )}
                     style={{ width: `${prediction.confidenceScore}%` }}
                   />
@@ -160,7 +160,7 @@ export function QuickOrderModal({
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-700">Fournisseur</label>
+            <label className="text-sm font-medium text-foreground">Fournisseur</label>
             <Select
               value={supplierId}
               onChange={(e) => setSupplierId(e.target.value)}
@@ -175,15 +175,15 @@ export function QuickOrderModal({
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-700">Quantité</label>
-            <p className="text-xs text-gray-400">
+            <label className="text-sm font-medium text-foreground">Quantité</label>
+            <p className="text-xs text-muted-foreground">
               Quantité suggérée : {suggestedQuantity} unités
             </p>
             <div className="mt-1 flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="rounded-lg border p-2 hover:bg-gray-50"
+                className="rounded-lg border p-2 hover:bg-muted"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -197,14 +197,14 @@ export function QuickOrderModal({
               <button
                 type="button"
                 onClick={() => setQuantity((q) => q + 1)}
-                className="rounded-lg border p-2 hover:bg-gray-50"
+                className="rounded-lg border p-2 hover:bg-muted"
               >
                 <Plus className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <div className="rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-800">
+          <div className="rounded-lg bg-muted p-3 text-sm dark:bg-muted">
             <p>
               Prix unitaire :{" "}
               <span className="font-semibold">
@@ -213,14 +213,14 @@ export function QuickOrderModal({
             </p>
             <p className="mt-1">
               Coût total estimé :{" "}
-              <span className="font-semibold text-emerald-700">
+              <span className="font-semibold text-primary">
                 {cost.totalCost.toLocaleString("fr-FR")} {cost.currency}
               </span>
             </p>
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-700">
+            <label className="text-sm font-medium text-foreground">
               Livraison souhaitée
             </label>
             <Input
@@ -233,12 +233,12 @@ export function QuickOrderModal({
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-700">Notes</label>
+            <label className="text-sm font-medium text-foreground">Notes</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
-              className="mt-1 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800"
+              className="mt-1 w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm dark:border-border dark:bg-muted"
               placeholder="Instructions optionnelles…"
             />
           </div>
@@ -247,14 +247,14 @@ export function QuickOrderModal({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="flex-1 rounded-lg px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100"
+              className="flex-1 rounded-lg px-4 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Commander maintenant

@@ -34,7 +34,7 @@ function Dialog({ open, onOpenChange, children }: DialogProps) {
           <motion.div
             role="dialog"
             aria-modal="true"
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800"
+            className="relative z-10 w-full max-w-lg overflow-hidden rounded-xl bg-card shadow-2xl ring-1 ring-border dark:bg-card dark:ring-border"
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
@@ -44,7 +44,7 @@ function Dialog({ open, onOpenChange, children }: DialogProps) {
               type="button"
               onClick={() => onOpenChange(false)}
               aria-label="Fermer"
-              className="absolute right-3 top-3 rounded-lg p-1 text-gray-400 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="absolute right-3 top-3 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted dark:hover:bg-muted"
             >
               <X className="h-4 w-4" />
             </button>
@@ -59,7 +59,7 @@ function Dialog({ open, onOpenChange, children }: DialogProps) {
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn("border-b border-gray-100 px-5 py-4 dark:border-gray-800", className)}
+      className={cn("border-b border-border px-5 py-4 dark:border-border", className)}
       {...props}
     />
   )
@@ -68,7 +68,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 function DialogTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <h2
-      className={cn("text-lg font-semibold text-gray-900 dark:text-white", className)}
+      className={cn("text-lg font-semibold text-foreground", className)}
       {...props}
     />
   )

@@ -1,19 +1,22 @@
-# Supply Chain Radar v6.0 — Guide essentiel (phase questions)
+# Supply Chain Radar v7.0 — Guide essentiel (phase questions)
 
-> Document de révision : **technologie → fonctionnalité**, logique IA, radar, commandes intelligentes.  
+> Document de révision : **technologie → fonctionnalité**, logique IA, radar, commandes intelligentes, **3 rôles × 3 interfaces**.  
 > À retenir pour expliquer le projet au jury sans entrer dans tous les détails du code.
 
 ---
 
 ## 1. En une phrase
 
-**Supply Chain Radar** supervise **4 entrepôts au Cameroun** (Douala, Yaoundé, Bafoussam, Garoua) : stocks, alertes, commandes fournisseurs, **transferts internes** et **décisions IA** — avec un **radar 3D** et une **carte** synchronisés.
+**Supply Chain Radar** supervise **4 entrepôts au Cameroun** (Douala, Yaoundé, Bafoussam, Garoua) : stocks, alertes, commandes, **transferts** et **décisions IA** — avec un **radar 3D**, et depuis la **v7** des **interfaces distinctes** par rôle (`/ops`, `/manage`, `/admin`).
 
 | Info | Valeur |
 |------|--------|
-| Version | **v6.0** |
+| Version | **v7.0** |
 | Stack | Next.js 16, TypeScript, Supabase, Groq, Three.js, Leaflet |
 | Contexte | Hackathon J.U.I.N 2026 — ESTLC Ébolowa — Logistique / FinTech / Data |
+| Personas | `ops@scr.cm` · `manager@scr.cm` · `admin@scr.cm` (mdp `DemoScr2026!`) |
+
+Checklist orale rôles : `docs/CHECKLIST-ORALE-ROLES.md`.
 
 ---
 
@@ -24,7 +27,8 @@
 | **Interface web** | Next.js 16 (App Router) + React 19 | `app/**`, `components/**` |
 | **Style / UI** | Tailwind CSS v4 + Framer Motion | `app/globals.css`, composants |
 | **Base de données** | Supabase (PostgreSQL) | `lib/supabase.ts`, `lib/queries.ts` |
-| **Auth + rôles** | Supabase Auth + middleware | `middleware.ts`, `lib/auth.ts` |
+| **Auth + rôles** | Supabase Auth + middleware RBAC | `middleware.ts`, `lib/rbac.ts`, `lib/auth.ts` |
+| **Shells par rôle** | RoleShell + nav dédiée | `components/shell/role-shell.tsx`, `lib/role-nav.ts` |
 | **Temps réel** | Supabase Realtime (WebSocket) | `useNotifications`, transferts entrepôt |
 | **Graphiques dashboard** | Recharts | `components/dashboard/stock-chart.tsx` |
 | **Radar 3D** | Three.js + React Three Fiber + Drei | `components/radar/radar-globe-3d.tsx` |

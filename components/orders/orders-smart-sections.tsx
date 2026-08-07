@@ -3,13 +3,18 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import toast from "react-hot-toast"
-import { DataTable, type DataTableColumn } from "@/components/shared/data-table"
+import { MasterDetail } from "@/components/shared/master-detail"
+import {
+  StatusBadge,
+  transferStatusVariant,
+} from "@/components/shared/status-badge"
 import { TransferTimeline } from "@/components/orders/transfer-timeline"
 import {
   getPendingTransfers,
   getSmartOrderHistory,
   updateTransferStatus,
 } from "@/lib/smart-order-service"
+import { getTransferTransitions } from "@/lib/transfer-transitions"
 import { useAuth } from "@/lib/hooks/useAuth"
 import type {
   SmartOrderHistoryEntry,
@@ -23,9 +28,18 @@ const TRIGGER_BADGE: Record<
   TransferTrigger,
   { label: string; className: string }
 > = {
-  agent: { label: "🤖 Agent IA", className: "bg-purple-50 text-purple-700" },
-  predict: { label: "🔮 Prédiction", className: "bg-blue-50 text-blue-700" },
-  manual: { label: "👤 Manuel", className: "bg-gray-50 text-gray-600" },
+  agent: {
+    label: "Agent IA",
+    className: "bg-accent/15 text-accent",
+  },
+  predict: {
+    label: "Prédiction",
+    className: "bg-primary/15 text-primary",
+  },
+  manual: {
+    label: "Manuel",
+    className: "bg-muted text-muted-foreground",
+  },
 }
 
 const STATUS_LABEL: Record<TransferStatus, string> = {
@@ -55,21 +69,21 @@ export function SmartDecisionsHistory() {
 
   if (loading) {
     return (
-      <div className="h-24 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800" />
+      <div className="h-24 animate-pulse rounded-xl bg-muted" />
     )
   }
 
   if (history.length === 0) return null
 
   return (
-    <div className="rounded-xl bg-white p-5 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800">
+    <div className="rounded-xl bg-card p-5 ring-1 ring-border">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+        <h3 className="text-base font-semibold text-foreground">
           Dernières décisions de l&apos;Agent IA
         </h3>
         <Link
           href="/agent-log"
-          className="text-sm font-medium text-emerald-600 hover:text-emerald-700"
+          className="text-sm font-medium text-primary hover:underline"
         >
           Voir tout
         </Link>
@@ -78,20 +92,20 @@ export function SmartDecisionsHistory() {
         {history.map((h) => (
           <li
             key={h.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-50 px-3 py-2 text-sm dark:border-gray-800"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700">
+              <span className="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent">
                 {TYPE_LABEL[h.type] ?? h.type}
               </span>
-              <span className="font-medium text-gray-900 dark:text-white">
+              <span className="font-medium text-foreground">
                 {h.productName ?? "—"}
               </span>
-              <span className="text-gray-500">{h.warehouseName}</span>
+              <span className="text-muted-foreground">{h.warehouseName}</span>
             </div>
-            <div className="flex items-center gap-3 text-xs text-gray-500">
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
               {h.savingsXaf > 0 ? (
-                <span className="text-emerald-600">
+                <span className="text-success">
                   +{h.savingsXaf.toLocaleString("fr-FR")} XAF
                 </span>
               ) : null}
@@ -115,17 +129,31 @@ export function TransfersTab({ canManage }: TransfersTabProps) {
   const [transfers, setTransfers] = useState<StockTransfer[]>([])
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState<number | null>(null)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
 
   const refresh = useCallback(async () => {
     setLoading(true)
-    const rows = await getPendingTransfers()
-    setTransfers(rows)
-    setLoading(false)
+    try {
+      const rows = await getPendingTransfers()
+      setTransfers(rows)
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
   useEffect(() => {
-    void refresh()
-  }, [refresh])
+    let cancelled = false
+    getPendingTransfers()
+      .then((rows) => {
+        if (!cancelled) setTransfers(rows)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   async function changeStatus(id: number, status: TransferStatus) {
     setUpdating(id)
@@ -139,109 +167,82 @@ export function TransfersTab({ canManage }: TransfersTabProps) {
     }
   }
 
-  const columns: DataTableColumn<StockTransfer>[] = [
-    {
-      key: "from",
-      header: "De",
-      cell: (row) => row.fromWarehouseName ?? `#${row.fromWarehouseId}`,
-    },
-    {
-      key: "to",
-      header: "Vers",
-      cell: (row) => row.toWarehouseName ?? `#${row.toWarehouseId}`,
-    },
-    {
-      key: "product",
-      header: "Produit",
-      cell: (row) => row.productName ?? `#${row.productId}`,
-    },
-    { key: "qty", header: "Qté", cell: (row) => row.quantity },
-    {
-      key: "status",
-      header: "Statut",
-      cell: (row) => (
-        <span className="text-xs font-medium">{STATUS_LABEL[row.status]}</span>
-      ),
-    },
-    {
-      key: "trigger",
-      header: "Déclencheur",
-      hideBelow: "md",
-      cell: (row) => {
-        const b = TRIGGER_BADGE[row.triggeredBy]
+  return (
+    <MasterDetail
+      items={transfers}
+      getId={(t) => t.id}
+      selectedId={selectedId}
+      onSelect={(t) => setSelectedId(t.id)}
+      loading={loading}
+      emptyTitle="Aucun transfert en cours"
+      emptyDescription="Les transferts intelligents et manuels apparaîtront ici."
+      masterHeader={
+        <p className="text-sm font-semibold text-foreground">
+          Transferts ({transfers.length})
+        </p>
+      }
+      renderItem={(row) => {
+        const trigger = TRIGGER_BADGE[row.triggeredBy]
         return (
-          <span
-            className={cn(
-              "rounded-full px-2 py-0.5 text-[10px] font-medium",
-              b.className
-            )}
-          >
-            {b.label}
-          </span>
-        )
-      },
-    },
-    {
-      key: "date",
-      header: "Date",
-      hideBelow: "md",
-      cell: (row) =>
-        new Date(row.requestedAt).toLocaleDateString("fr-FR"),
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      cell: (row) =>
-        canManage ? (
-          <div className="flex flex-wrap gap-1">
-            {row.status === "pending" ? (
-              <button
-                type="button"
-                disabled={updating === row.id}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  void changeStatus(row.id, "approved")
-                }}
-                className="text-xs text-blue-600 hover:underline"
+          <div className="space-y-1.5">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-sm font-medium text-foreground">
+                {row.productName ?? `#${row.productId}`}
+              </p>
+              <StatusBadge
+                variant={transferStatusVariant(row.status)}
+                label={STATUS_LABEL[row.status]}
+                compact
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {row.fromWarehouseName} → {row.toWarehouseName}
+            </p>
+            <div className="flex items-center gap-2">
+              <span
+                className={cn(
+                  "rounded-full px-2 py-0.5 text-[10px] font-medium",
+                  trigger.className
+                )}
               >
-                Approuver
-              </button>
-            ) : null}
-            {row.status === "approved" || row.status === "in_transit" ? (
-              <button
-                type="button"
-                disabled={updating === row.id}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  void changeStatus(row.id, "delivered")
-                }}
-                className="text-xs text-emerald-600 hover:underline"
-              >
-                Marquer livré
-              </button>
+                {trigger.label}
+              </span>
+              <span className="text-[10px] text-muted-foreground">
+                {row.quantity} u. ·{" "}
+                {new Date(row.requestedAt).toLocaleDateString("fr-FR")}
+              </span>
+            </div>
+            {canManage && getTransferTransitions(row.status).next ? (
+              <p className="text-[10px] font-medium text-primary">
+                Action disponible
+              </p>
             ) : null}
           </div>
-        ) : (
-          "—"
-        ),
-    },
-  ]
-
-  return (
-    <div className="space-y-4">
-      <DataTable
-        title="Transferts inter-entrepôts"
-        count={transfers.length}
-        columns={columns}
-        data={transfers}
-        loading={loading}
-        getRowKey={(row) => row.id}
-        emptyMessage="Aucun transfert en cours."
-        tableMinWidth="min-w-0 sm:min-w-[640px]"
-      />
-      {transfers.slice(0, 3).map((t) => (
-        <TransferTimeline key={t.id} transfer={t} compact />
-      ))}
-    </div>
+        )
+      }}
+      renderDetail={(row) => (
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">
+              {row.productName ?? `Produit #${row.productId}`}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {row.quantity} unités · {STATUS_LABEL[row.status]}
+            </p>
+            {row.aiReasoning ? (
+              <p className="mt-3 rounded-lg bg-accent/10 px-3 py-2 text-sm text-foreground">
+                {row.aiReasoning}
+              </p>
+            ) : null}
+          </div>
+          <TransferTimeline
+            transfer={row}
+            canManage={canManage}
+            updating={updating === row.id}
+            onStatusChange={(status) => void changeStatus(row.id, status)}
+          />
+        </div>
+      )}
+    />
   )
 }

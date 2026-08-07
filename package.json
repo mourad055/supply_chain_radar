@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed:demo:users": "node scripts/seed-demo-users.mjs",
+    "seed:demo:ops": "node scripts/seed-demo-ops.mjs",
+    "seed:demo": "npm run seed:demo:users && npm run seed:demo:ops"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
@@ -27,7 +30,8 @@
     "react-hot-toast": "^2.6.0",
     "react-leaflet": "^5.0.0",
     "recharts": "^3.8.1",
-    "three": "^0.184.0"
+    "three": "^0.184.0",
+    "ws": "^8.21.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

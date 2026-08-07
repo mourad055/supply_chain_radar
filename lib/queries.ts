@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase"
+import { resolveDb, type DbClient } from "@/lib/db-client"
 import { cachedQuery, invalidateCache, TTL } from "@/lib/cache"
 import type {
   Warehouse,
@@ -484,6 +485,33 @@ export async function deleteWarehouse(id: number): Promise<void> {
   }
 }
 
+/** Recalcule warehouses.current_stock depuis la somme des produits. */
+export async function syncWarehouseCurrentStock(
+  warehouseId: number,
+  db?: DbClient
+): Promise<void> {
+  const client = resolveDb(db)
+
+  const { data, error } = await client
+    .from("products")
+    .select("quantity")
+    .eq("warehouse_id", warehouseId)
+
+  if (error) throw error
+
+  const total = (data as Pick<ProductRow, "quantity">[]).reduce(
+    (sum, p) => sum + p.quantity,
+    0
+  )
+
+  const { error: updateError } = await client
+    .from("warehouses")
+    .update({ current_stock: total })
+    .eq("id", warehouseId)
+
+  if (updateError) throw updateError
+}
+
 // Ajoute un mouvement de stock et met à jour la quantité du produit.
 export async function addStockMovement(
   productId: number,
@@ -494,28 +522,37 @@ export async function addStockMovement(
   try {
     const { data: productData, error: productError } = await supabase
       .from("products")
-      .select("quantity")
+      .select("quantity, warehouse_id")
       .eq("id", productId)
       .single()
 
     if (productError) throw productError
 
-    const current = (productData as Pick<ProductRow, "quantity">).quantity
+    const row = productData as Pick<ProductRow, "quantity" | "warehouse_id">
+    const current = row.quantity
     const delta = type === "out" ? -quantity : quantity
     const nextQuantity = Math.max(0, current + delta)
-
-    const { error: movementError } = await supabase
-      .from("stock_movements")
-      .insert({ product_id: productId, type, quantity, note: note ?? null })
-
-    if (movementError) throw movementError
 
     const { error: updateError } = await supabase
       .from("products")
       .update({ quantity: nextQuantity })
       .eq("id", productId)
-
     if (updateError) throw updateError
+
+    const { error: movementError } = await supabase
+      .from("stock_movements")
+      .insert({ product_id: productId, type, quantity, note: note ?? null })
+
+    if (movementError) {
+      // Rollback quantité si l'insert mouvement échoue
+      await supabase
+        .from("products")
+        .update({ quantity: current })
+        .eq("id", productId)
+      throw movementError
+    }
+
+    await syncWarehouseCurrentStock(row.warehouse_id)
     invalidateCache()
   } catch (error) {
     console.error("addStockMovement error:", error)
@@ -591,10 +628,12 @@ export async function getRecentMovements(
       const rows = data as StockMovementRow[]
       const productIds = Array.from(new Set(rows.map((r) => r.product_id)))
 
-      const { data: productsData } = await supabase
+      const { data: productsData, error: productsError } = await supabase
         .from("products")
         .select("id, name")
         .in("id", productIds.length > 0 ? productIds : [-1])
+
+      if (productsError) throw productsError
 
       const productMap = new Map<number, string>(
         (productsData as Pick<ProductRow, "id" | "name">[] | null)?.map((p) => [

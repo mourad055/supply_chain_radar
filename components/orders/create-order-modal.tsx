@@ -31,6 +31,8 @@ function minDeliveryDate(): string {
   return d.toISOString().slice(0, 10)
 }
 
+const labelClass = "text-sm font-medium text-foreground"
+
 export function CreateOrderModal({
   open,
   onOpenChange,
@@ -91,6 +93,14 @@ export function CreateOrderModal({
       toast.error("Sélectionnez un produit et un fournisseur.")
       return
     }
+    if (!Number.isFinite(quantity) || quantity < 1) {
+      toast.error("La quantité doit être supérieure à 0.")
+      return
+    }
+    if (!deliveryDate) {
+      toast.error("Veuillez sélectionner une date de livraison.")
+      return
+    }
     setSubmitting(true)
     const result = await createOrder({
       productId: selectedProduct.id,
@@ -118,9 +128,7 @@ export function CreateOrderModal({
       <DialogContent>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Produit
-            </label>
+            <label className={labelClass}>Produit</label>
             <Select
               value={productId}
               onChange={(e) => setProductId(e.target.value)}
@@ -135,13 +143,11 @@ export function CreateOrderModal({
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Fournisseur
-            </label>
+            <label className={labelClass}>Fournisseur</label>
             {suppliers.length === 0 ? (
-              <p className="mt-1 text-sm text-amber-600">
+              <p className="mt-1 text-sm text-warning">
                 Aucun fournisseur actif.{" "}
-                <Link href="/suppliers" className="underline">
+                <Link href="/manage/suppliers" className="underline">
                   Ajoutez-en un
                 </Link>
               </p>
@@ -161,14 +167,12 @@ export function CreateOrderModal({
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Quantité
-            </label>
+            <label className={labelClass}>Quantité</label>
             <div className="mt-1 flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="rounded-lg border p-2 hover:bg-gray-50 dark:hover:bg-gray-800"
+                className="rounded-lg border border-border p-2 hover:bg-muted"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -182,26 +186,24 @@ export function CreateOrderModal({
               <button
                 type="button"
                 onClick={() => setQuantity((q) => q + 1)}
-                className="rounded-lg border p-2 hover:bg-gray-50 dark:hover:bg-gray-800"
+                className="rounded-lg border border-border p-2 hover:bg-muted"
               >
                 <Plus className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <div className="rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-800">
+          <div className="rounded-lg border border-border bg-muted p-3 text-sm">
             <p>
               Coût estimé :{" "}
-              <span className="font-semibold text-emerald-700">
+              <span className="font-semibold text-primary">
                 {cost.totalCost.toLocaleString("fr-FR")} {cost.currency}
               </span>
             </p>
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Livraison souhaitée
-            </label>
+            <label className={labelClass}>Livraison souhaitée</label>
             <Input
               type="date"
               min={minDeliveryDate()}
@@ -212,14 +214,12 @@ export function CreateOrderModal({
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Notes
-            </label>
+            <label className={labelClass}>Notes</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
-              className="mt-1 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800"
+              className="mt-1 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/30"
             />
           </div>
 
@@ -227,14 +227,19 @@ export function CreateOrderModal({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="flex-1 rounded-lg px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100"
+              className="scr-btn scr-btn--ghost flex-1"
             >
               Annuler
             </button>
             <button
               type="submit"
-              disabled={submitting || suppliers.length === 0}
-              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+              disabled={
+                submitting ||
+                suppliers.length === 0 ||
+                quantity < 1 ||
+                !deliveryDate
+              }
+              className="scr-btn scr-btn--primary flex flex-1 disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Créer la commande

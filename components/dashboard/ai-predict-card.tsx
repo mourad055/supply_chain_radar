@@ -31,13 +31,13 @@ export function AIPredictCard({ product, warehouseName }: AIPredictCardProps) {
   }
 
   return (
-    <div className="rounded-xl bg-white p-4 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800">
+    <div className="rounded-xl bg-card p-4 ring-1 ring-border dark:bg-card dark:ring-border">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate font-medium text-gray-900 dark:text-white">
+          <p className="truncate font-medium text-foreground">
             {product.name}
           </p>
-          <p className="truncate text-sm text-gray-500">
+          <p className="truncate text-sm text-muted-foreground">
             {warehouseName} · {product.quantity} {product.unit} (seuil{" "}
             {product.threshold})
           </p>
@@ -46,7 +46,7 @@ export function AIPredictCard({ product, warehouseName }: AIPredictCardProps) {
           type="button"
           onClick={handleAnalyze}
           disabled={loading}
-          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -58,7 +58,7 @@ export function AIPredictCard({ product, warehouseName }: AIPredictCardProps) {
       </div>
 
       {error ? (
-        <div className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 ring-1 ring-red-600/20">
+        <div className="mt-3 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger ring-1 ring-danger/20">
           {error}
         </div>
       ) : null}
@@ -72,9 +72,9 @@ export function AIPredictCard({ product, warehouseName }: AIPredictCardProps) {
             transition={{ duration: 0.3 }}
             className="mt-3 overflow-hidden"
           >
-            <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-800/50">
+            <div className="rounded-lg bg-muted p-4 dark:bg-muted/50">
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <span className="text-sm font-medium text-foreground dark:text-muted-foreground">
                   Prédiction IA
                 </span>
                 <StatusBadge
@@ -82,22 +82,22 @@ export function AIPredictCard({ product, warehouseName }: AIPredictCardProps) {
                   label={URGENCY_LABEL[result.urgence]}
                 />
               </div>
-              <p className="text-sm text-gray-700 dark:text-gray-300">
+              <p className="text-sm text-foreground dark:text-muted-foreground">
                 {result.analyse}
               </p>
-              <p className="mt-2 text-sm text-gray-500">{result.recommandation}</p>
-              <div className="mt-4 flex flex-wrap gap-4 border-t border-gray-200 pt-3 text-sm dark:border-gray-700">
-                <div className="flex items-center gap-2 text-gray-600">
+              <p className="mt-2 text-sm text-muted-foreground">{result.recommandation}</p>
+              <div className="mt-4 flex flex-wrap gap-4 border-t border-border pt-3 text-sm dark:border-border">
+                <div className="flex items-center gap-2 text-muted-foreground">
                   <PackagePlus className="h-4 w-4 text-indigo-600" />
                   Réappro :{" "}
-                  <span className="font-semibold text-gray-900 dark:text-white">
+                  <span className="font-semibold text-foreground">
                     {result.quantiteRecommandee} {product.unit}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-gray-600">
-                  <Clock className="h-4 w-4 text-amber-600" />
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Clock className="h-4 w-4 text-warning" />
                   Délai :{" "}
-                  <span className="font-semibold text-gray-900 dark:text-white">
+                  <span className="font-semibold text-foreground">
                     {result.delaiEstime}
                   </span>
                 </div>

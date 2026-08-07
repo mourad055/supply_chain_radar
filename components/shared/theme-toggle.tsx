@@ -20,7 +20,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       title={isDark ? "Activer le thème clair" : "Activer le thème sombre"}
       aria-label={isDark ? "Thème clair" : "Thème sombre"}
       className={cn(
-        "rounded-lg p-2 text-gray-500 transition-colors duration-150 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800",
+        "rounded-lg p-2 text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground",
         className
       )}
     >

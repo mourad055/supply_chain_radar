@@ -38,7 +38,7 @@ const StockChart = dynamic(
   () =>
     import("@/components/dashboard/stock-chart").then((m) => m.StockChart),
   { ssr: false, loading: () => (
-    <div className="h-48 animate-pulse rounded-xl bg-gray-100" />
+    <div className="h-48 animate-pulse rounded-xl bg-muted" />
   ) }
 )
 
@@ -132,7 +132,7 @@ export default function ProductDetailPage() {
   if (loading || !product) {
     return (
       <div className="flex justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     )
   }
@@ -144,16 +144,16 @@ export default function ProductDetailPage() {
 
   const urgencyColor =
     prediction?.urgencyLevel === "critique"
-      ? "text-red-600"
+      ? "text-danger"
       : prediction?.urgencyLevel === "warning"
-        ? "text-amber-600"
-        : "text-emerald-600"
+        ? "text-warning"
+        : "text-primary"
 
   return (
     <div className="space-y-6">
       <Link
         href="/products"
-        className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700"
+        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" />
         Retour aux produits
@@ -161,13 +161,13 @@ export default function ProductDetailPage() {
 
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold sm:text-2xl dark:text-white">
+          <h1 className="text-xl font-bold sm:text-2xl text-foreground">
             {product.name}
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             {product.quantity} {product.unit} — seuil {product.threshold}
           </p>
-          <span className="mt-2 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs text-emerald-700">
+          <span className="mt-2 inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-xs text-primary">
             {product.warehouseName ?? `Entrepôt #${product.warehouseId}`}
           </span>
         </div>
@@ -175,7 +175,7 @@ export default function ProductDetailPage() {
           <button
             type="button"
             onClick={() => setOrderOpen(true)}
-            className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700"
+            className="rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Commander maintenant
           </button>
@@ -189,17 +189,17 @@ export default function ProductDetailPage() {
             {
               label: "Consommation / jour",
               value: `${prediction.dailyConsumption}`,
-              color: "text-gray-900 dark:text-white",
+              color: "text-foreground",
             },
             {
               label: "Remplissage",
               value: `${prediction.fillRate}%`,
-              color: "text-gray-900 dark:text-white",
+              color: "text-foreground",
             },
             {
               label: "Confiance",
               value: `${prediction.confidenceScore}%`,
-              color: "text-gray-900 dark:text-white",
+              color: "text-foreground",
             },
           ].map((m, i) => (
             <motion.div
@@ -207,9 +207,9 @@ export default function ProductDetailPage() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.06 }}
-              className="rounded-xl bg-white p-4 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800"
+              className="rounded-xl bg-card p-4 ring-1 ring-border dark:bg-card dark:ring-border"
             >
-              <p className="text-xs text-gray-500">{m.label}</p>
+              <p className="text-xs text-muted-foreground">{m.label}</p>
               <p className={cn("mt-1 text-2xl font-bold", m.color)}>{m.value}</p>
             </motion.div>
           ))}
@@ -220,11 +220,11 @@ export default function ProductDetailPage() {
         <div className="flex items-center gap-2 text-sm">
           Tendance :
           {prediction.trend === "hausse" ? (
-            <TrendingUp className="h-4 w-4 text-emerald-600" />
+            <TrendingUp className="h-4 w-4 text-primary" />
           ) : prediction.trend === "baisse" ? (
-            <TrendingDown className="h-4 w-4 text-red-500" />
+            <TrendingDown className="h-4 w-4 text-danger" />
           ) : (
-            <Minus className="h-4 w-4 text-gray-400" />
+            <Minus className="h-4 w-4 text-muted-foreground" />
           )}
           <span className="capitalize">{prediction.trend}</span>
         </div>
@@ -241,22 +241,22 @@ export default function ProductDetailPage() {
       ) : null}
 
       {prediction ? (
-        <div className="flex gap-3 rounded-xl bg-blue-50 p-4 dark:bg-blue-950/30">
-          <Lightbulb className="h-5 w-5 shrink-0 text-blue-600" />
-          <p className="text-sm text-gray-700 dark:text-gray-300">
+        <div className="flex gap-3 rounded-xl bg-accent/10 p-4 dark:bg-accent/10">
+          <Lightbulb className="h-5 w-5 shrink-0 text-accent" />
+          <p className="text-sm text-foreground dark:text-muted-foreground">
             {prediction.recommendation}
           </p>
         </div>
       ) : null}
 
-      <section className="rounded-xl bg-white p-4 ring-1 ring-gray-100 sm:p-6 dark:bg-gray-900 dark:ring-gray-800">
+      <section className="rounded-xl bg-card p-4 ring-1 ring-border sm:p-6 dark:bg-card dark:ring-border">
         <h3 className="text-base font-semibold">Prix DAPI (XAF)</h3>
         <p className="mt-2 text-2xl font-bold">
           {price
             ? `${price.pricePerUnit.toLocaleString("fr-FR")} ${price.currency}`
             : "Non renseigné"}
         </p>
-        <p className="mt-1 text-xs text-gray-500">{priceTrend.recommendation}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{priceTrend.recommendation}</p>
         {canManage ? (
           <div className="mt-3 flex gap-2">
             <Input
@@ -268,7 +268,7 @@ export default function ProductDetailPage() {
             <button
               type="button"
               onClick={handleUpdatePrice}
-              className="shrink-0 rounded-lg bg-gray-900 px-4 py-2 text-sm text-white"
+              className="shrink-0 rounded-lg bg-foreground px-4 py-2 text-sm text-background"
             >
               Mettre à jour
             </button>
@@ -276,12 +276,12 @@ export default function ProductDetailPage() {
         ) : null}
       </section>
 
-      <section className="rounded-xl bg-white p-4 ring-1 ring-gray-100 sm:p-6 dark:bg-gray-900 dark:ring-gray-800">
+      <section className="rounded-xl bg-card p-4 ring-1 ring-border sm:p-6 dark:bg-card dark:ring-border">
         <h3 className="mb-4 text-base font-semibold">Évolution du stock</h3>
         <StockChart warehouseId={product.warehouseId} />
       </section>
 
-      <section className="rounded-xl bg-white p-4 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800">
+      <section className="rounded-xl bg-card p-4 ring-1 ring-border dark:bg-card dark:ring-border">
         <div className="mb-4 flex flex-wrap gap-2">
           <h3 className="text-base font-semibold">Historique mouvements</h3>
           {(["all", "in", "out"] as const).map((f) => (
@@ -292,8 +292,8 @@ export default function ProductDetailPage() {
               className={cn(
                 "rounded-lg px-2 py-1 text-xs",
                 movementFilter === f
-                  ? "bg-emerald-600 text-white"
-                  : "bg-gray-100 text-gray-600"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground"
               )}
             >
               {f === "all" ? "Tous" : f === "in" ? "Entrées" : "Sorties"}
@@ -304,14 +304,14 @@ export default function ProductDetailPage() {
           {filteredMovements.map((m) => (
             <div
               key={m.id}
-              className="flex justify-between rounded-lg border border-gray-50 px-3 py-2 text-sm dark:border-gray-800"
+              className="flex justify-between rounded-lg border border-border px-3 py-2 text-sm dark:border-border"
             >
               <span>
                 {m.type === "in" ? "+" : "-"}
                 {m.quantity} {product.unit}
                 {m.note ? ` — ${m.note}` : ""}
               </span>
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-muted-foreground">
                 {new Date(m.createdAt).toLocaleString("fr-FR")}
               </span>
             </div>

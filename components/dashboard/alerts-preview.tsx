@@ -30,8 +30,8 @@ export function AlertsPreview({ alerts }: AlertsPreviewProps) {
           height={120}
           className="mb-4 rounded-xl object-cover opacity-40"
         />
-        <p className="text-sm font-medium text-gray-500">Aucune alerte active</p>
-        <p className="mt-1 text-xs text-gray-400">
+        <p className="text-sm font-medium text-muted-foreground">Aucune alerte active</p>
+        <p className="mt-1 text-xs text-muted-foreground">
           Votre réseau logistique fonctionne parfaitement
         </p>
       </div>

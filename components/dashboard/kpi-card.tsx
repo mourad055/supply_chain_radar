@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { motion } from "framer-motion"
 import type { LucideIcon } from "lucide-react"
 import { TrendingDown, TrendingUp } from "lucide-react"
@@ -19,6 +20,8 @@ export interface KpiCardProps {
   index?: number
   /** Padding et typo réduits sur mobile */
   compact?: boolean
+  /** Lien vers l’écran d’action (KPI actionnable) */
+  href?: string
 }
 
 export function KpiCard({
@@ -33,16 +36,17 @@ export function KpiCard({
   loading = false,
   index = 0,
   compact = false,
+  href,
 }: KpiCardProps) {
   if (loading) {
     return (
-      <div className="animate-pulse cursor-default rounded-xl bg-white p-6 ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800">
+      <div className="animate-pulse cursor-default rounded-xl bg-card p-6 ring-1 ring-border">
         <div className="flex items-start justify-between">
-          <div className="h-3 w-24 rounded bg-gray-200 dark:bg-gray-700" />
-          <div className="size-9 rounded-lg bg-gray-200 dark:bg-gray-700" />
+          <div className="h-3 w-24 rounded bg-muted" />
+          <div className="size-9 rounded-lg bg-muted" />
         </div>
-        <div className="mt-3 h-10 w-16 rounded bg-gray-200 dark:bg-gray-700" />
-        <div className="mt-2 h-3 w-20 rounded bg-gray-100 dark:bg-gray-800" />
+        <div className="mt-3 h-10 w-16 rounded bg-muted" />
+        <div className="mt-2 h-3 w-20 rounded bg-muted/70" />
       </div>
     )
   }
@@ -50,19 +54,10 @@ export function KpiCard({
   const isNumber = typeof value === "number"
   const trendPositive = trend !== undefined && trend >= 0
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.08 }}
-      whileHover={{ y: -2 }}
-      className={cn(
-        "cursor-default rounded-xl bg-white ring-1 ring-gray-100 transition-all duration-200 hover:shadow-md hover:ring-gray-200 dark:bg-gray-900 dark:ring-gray-800 dark:hover:ring-gray-700",
-        compact ? "p-4 lg:p-6" : "p-6"
-      )}
-    >
+  const body = (
+    <>
       <div className="flex items-start justify-between">
-        <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
           {title}
         </p>
         <span
@@ -83,35 +78,60 @@ export function KpiCard({
 
       <p
         className={cn(
-          "mt-3 font-bold tracking-tight text-gray-900 dark:text-white",
+          "mt-3 font-bold tracking-tight text-foreground",
           compact ? "text-2xl lg:text-4xl" : "text-4xl"
         )}
       >
         {isNumber ? <AnimatedNumber value={value as number} /> : value}
         {suffix ? (
-          <span className="ml-1 text-xl text-gray-400">{suffix}</span>
+          <span className="ml-1 text-xl text-muted-foreground">{suffix}</span>
         ) : null}
       </p>
 
       {trend !== undefined ? (
         <div className="mt-2 flex items-center gap-1">
           {trendPositive ? (
-            <TrendingUp className="h-4 w-4 text-emerald-600" />
+            <TrendingUp className="h-4 w-4 text-success" />
           ) : (
-            <TrendingDown className="h-4 w-4 text-red-500" />
+            <TrendingDown className="h-4 w-4 text-danger" />
           )}
           <span
             className={cn(
               "text-xs font-medium",
-              trendPositive ? "text-emerald-600" : "text-red-500"
+              trendPositive ? "text-success" : "text-danger"
             )}
           >
             {trendPositive ? "+" : ""}
             {trend}%
           </span>
-          <span className="text-xs text-gray-400">{trendLabel}</span>
+          <span className="text-xs text-muted-foreground">{trendLabel}</span>
         </div>
       ) : null}
+    </>
+  )
+
+  const shellClass = cn(
+    "rounded-xl bg-card ring-1 ring-border transition-all duration-200",
+    compact ? "p-4 lg:p-6" : "p-6",
+    href
+      ? "block cursor-pointer hover:shadow-md hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      : "cursor-default hover:shadow-md hover:ring-border"
+  )
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: index * 0.08 }}
+      whileHover={{ y: -2 }}
+    >
+      {href ? (
+        <Link href={href} className={shellClass} aria-label={`Voir ${title}`}>
+          {body}
+        </Link>
+      ) : (
+        <div className={shellClass}>{body}</div>
+      )}
     </motion.div>
   )
 }

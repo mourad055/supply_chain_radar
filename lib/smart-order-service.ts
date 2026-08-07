@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase"
+import { resolveDb, type DbClient } from "@/lib/db-client"
 import { invalidateCache } from "@/lib/cache"
 import { calculateOrderCost } from "@/lib/dapi-service"
 import { createOrder } from "@/lib/order-service"
@@ -13,6 +13,7 @@ import {
   getProductById,
   getProducts,
   getWarehouses,
+  syncWarehouseCurrentStock,
 } from "@/lib/queries"
 import { getSuppliers } from "@/lib/supplier-service"
 import { logError } from "@/lib/user-errors"
@@ -191,7 +192,7 @@ export async function analyzeAndDecide(
   const suppliers = await getSuppliers()
   const bestSupplier = suppliers[0]
   let supplierCostXAF = 0
-  let supplierQty = quantityNeeded
+  const supplierQty = quantityNeeded
 
   if (bestSupplier) {
     const cost = await calculateOrderCost(productId, supplierQty)
@@ -305,15 +306,18 @@ function noneDecision(
   }
 }
 
-export async function insertNotification(params: {
-  userId?: string | null
-  type: import("@/types").NotificationType
-  title: string
-  message: string
-  metadata?: Record<string, unknown>
-}): Promise<void> {
+export async function insertNotification(
+  params: {
+    userId?: string | null
+    type: import("@/types").NotificationType
+    title: string
+    message: string
+    metadata?: Record<string, unknown>
+  },
+  db?: DbClient
+): Promise<void> {
   try {
-    await supabase.from("notifications").insert({
+    await resolveDb(db).from("notifications").insert({
       user_id: params.userId ?? null,
       type: params.type,
       title: params.title,
@@ -326,20 +330,23 @@ export async function insertNotification(params: {
   }
 }
 
-export async function logAgentDecision(params: {
-  type: string
-  productId?: number
-  warehouseId?: number
-  reasoning: string
-  confidence: number
-  action: string
-  executed: boolean
-  transferId?: number
-  orderId?: number
-  savingsXaf?: number
-}): Promise<void> {
+export async function logAgentDecision(
+  params: {
+    type: string
+    productId?: number
+    warehouseId?: number
+    reasoning: string
+    confidence: number
+    action: string
+    executed: boolean
+    transferId?: number
+    orderId?: number
+    savingsXaf?: number
+  },
+  db?: DbClient
+): Promise<void> {
   try {
-    await supabase.from("agent_decisions").insert({
+    await resolveDb(db).from("agent_decisions").insert({
       type: params.type,
       product_id: params.productId ?? null,
       warehouse_id: params.warehouseId ?? null,
@@ -358,8 +365,11 @@ export async function logAgentDecision(params: {
 
 export async function executeDecision(
   decision: SmartOrderDecision,
-  userId?: string | null
+  userId?: string | null,
+  db?: DbClient
 ): Promise<ExecuteDecisionResult> {
+  const client = resolveDb(db)
+
   if (decision.type === "none") {
     return { success: false, type: "none", message: decision.reasoning }
   }
@@ -372,7 +382,7 @@ export async function executeDecision(
       return { success: false, type: "transfer", message: "Entrepôt source manquant." }
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await client
       .from("stock_transfers")
       .insert({
         product_id: decision.productId,
@@ -394,25 +404,31 @@ export async function executeDecision(
     const row = data as StockTransferRow
     const message = `${decision.quantity} ${unit} de ${decision.productName} transféré depuis ${decision.fromWarehouseName} vers ${decision.toWarehouseName}`
 
-    await insertNotification({
-      userId,
-      type: "auto_transfer",
-      title: "Transfert automatique initié",
-      message,
-      metadata: { transferId: row.id, savingsXAF: decision.savingsXAF },
-    })
+    await insertNotification(
+      {
+        userId,
+        type: "auto_transfer",
+        title: "Transfert automatique initié",
+        message,
+        metadata: { transferId: row.id, savingsXAF: decision.savingsXAF },
+      },
+      db
+    )
 
-    await logAgentDecision({
-      type: "auto_transfer",
-      productId: decision.productId,
-      warehouseId: decision.toWarehouseId,
-      reasoning: decision.reasoning,
-      confidence: decision.confidenceScore,
-      action: message,
-      executed: true,
-      transferId: row.id,
-      savingsXaf: decision.savingsXAF,
-    })
+    await logAgentDecision(
+      {
+        type: "auto_transfer",
+        productId: decision.productId,
+        warehouseId: decision.toWarehouseId,
+        reasoning: decision.reasoning,
+        confidence: decision.confidenceScore,
+        action: message,
+        executed: true,
+        transferId: row.id,
+        savingsXaf: decision.savingsXAF,
+      },
+      db
+    )
 
     invalidateCache()
     return { success: true, type: "transfer", id: row.id, message }
@@ -422,14 +438,17 @@ export async function executeDecision(
     return { success: false, type: "supplier_order", message: "Fournisseur manquant." }
   }
 
-  const orderResult: ApiResult<import("@/types").PurchaseOrder> = await createOrder({
-    productId: decision.productId,
-    warehouseId: decision.toWarehouseId,
-    supplierId: decision.supplierId,
-    quantity: decision.quantity,
-    predicted: true,
-    notes: `[Agent IA] ${decision.reasoning}`,
-  })
+  const orderResult: ApiResult<import("@/types").PurchaseOrder> = await createOrder(
+    {
+      productId: decision.productId,
+      warehouseId: decision.toWarehouseId,
+      supplierId: decision.supplierId,
+      quantity: decision.quantity,
+      predicted: true,
+      notes: `[Agent IA] ${decision.reasoning}`,
+    },
+    db
+  )
 
   if (!orderResult.success || !orderResult.data) {
     return {
@@ -441,25 +460,31 @@ export async function executeDecision(
 
   const message = `${decision.quantity} ${unit} de ${decision.productName} commandé chez ${decision.supplierName} — ${decision.estimatedCostXAF.toLocaleString("fr-FR")} XAF`
 
-  await insertNotification({
-    userId,
-    type: "auto_order",
-    title: "Commande automatique passée",
-    message,
-    metadata: { orderId: orderResult.data.id },
-  })
+  await insertNotification(
+    {
+      userId,
+      type: "auto_order",
+      title: "Commande automatique passée",
+      message,
+      metadata: { orderId: orderResult.data.id },
+    },
+    db
+  )
 
-  await logAgentDecision({
-    type: "auto_order",
-    productId: decision.productId,
-    warehouseId: decision.toWarehouseId,
-    reasoning: decision.reasoning,
-    confidence: decision.confidenceScore,
-    action: message,
-    executed: true,
-    orderId: orderResult.data.id,
-    savingsXaf: decision.savingsXAF,
-  })
+  await logAgentDecision(
+    {
+      type: "auto_order",
+      productId: decision.productId,
+      warehouseId: decision.toWarehouseId,
+      reasoning: decision.reasoning,
+      confidence: decision.confidenceScore,
+      action: message,
+      executed: true,
+      orderId: orderResult.data.id,
+      savingsXaf: decision.savingsXAF,
+    },
+    db
+  )
 
   invalidateCache()
   return {
@@ -472,7 +497,7 @@ export async function executeDecision(
 
 export async function getPendingTransfers(): Promise<StockTransfer[]> {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await resolveDb()
       .from("stock_transfers")
       .select("*")
       .in("status", ["pending", "approved", "in_transit"])
@@ -483,8 +508,8 @@ export async function getPendingTransfers(): Promise<StockTransfer[]> {
     if (rows.length === 0) return []
 
     const [productsRes, warehousesRes] = await Promise.all([
-      supabase.from("products").select("id, name"),
-      supabase.from("warehouses").select("id, name"),
+      resolveDb().from("products").select("id, name"),
+      resolveDb().from("warehouses").select("id, name"),
     ])
 
     const productMap = new Map(
@@ -517,7 +542,7 @@ export async function getTransfersForWarehouse(
   warehouseId: number
 ): Promise<StockTransfer[]> {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await resolveDb()
       .from("stock_transfers")
       .select("*")
       .or(
@@ -531,8 +556,8 @@ export async function getTransfersForWarehouse(
     if (rows.length === 0) return []
 
     const [productsRes, warehousesRes] = await Promise.all([
-      supabase.from("products").select("id, name"),
-      supabase.from("warehouses").select("id, name"),
+      resolveDb().from("products").select("id, name"),
+      resolveDb().from("warehouses").select("id, name"),
     ])
 
     const productMap = new Map(
@@ -562,6 +587,7 @@ export async function getTransfersForWarehouse(
 }
 
 async function applyTransferStockUpdate(transfer: StockTransfer): Promise<void> {
+  const client = resolveDb()
   const allProducts = await getProducts()
   const target = allProducts.find((p) => p.id === transfer.productId)
   if (!target) return
@@ -572,7 +598,7 @@ async function applyTransferStockUpdate(transfer: StockTransfer): Promise<void> 
       p.name.toLowerCase() === target.name.toLowerCase()
   )
 
-  const { data: toRow } = await supabase
+  const { data: toRow } = await client
     .from("products")
     .select("quantity")
     .eq("id", transfer.productId)
@@ -580,14 +606,14 @@ async function applyTransferStockUpdate(transfer: StockTransfer): Promise<void> 
 
   if (toRow) {
     const newQty = Number((toRow as { quantity: number }).quantity) + transfer.quantity
-    await supabase
+    await client
       .from("products")
       .update({ quantity: newQty })
       .eq("id", transfer.productId)
   }
 
   if (sourceProduct) {
-    const { data: fromRow } = await supabase
+    const { data: fromRow } = await client
       .from("products")
       .select("quantity")
       .eq("id", sourceProduct.id)
@@ -598,13 +624,15 @@ async function applyTransferStockUpdate(transfer: StockTransfer): Promise<void> 
         0,
         Number((fromRow as { quantity: number }).quantity) - transfer.quantity
       )
-      await supabase
+      await client
         .from("products")
         .update({ quantity: newQty })
         .eq("id", sourceProduct.id)
     }
   }
 
+  await syncWarehouseCurrentStock(transfer.toWarehouseId, client)
+  await syncWarehouseCurrentStock(transfer.fromWarehouseId, client)
   invalidateCache()
 }
 
@@ -620,7 +648,7 @@ export async function updateTransferStatus(
     if (status === "approved") patch.approved_at = now
     if (status === "delivered") patch.delivered_at = now
 
-    const { data, error } = await supabase
+    const { data, error } = await resolveDb()
       .from("stock_transfers")
       .update(patch)
       .eq("id", transferId)
@@ -655,7 +683,7 @@ export async function getSmartOrderHistory(
   limit = 20
 ): Promise<SmartOrderHistoryEntry[]> {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await resolveDb()
       .from("agent_decisions")
       .select("*")
       .order("created_at", { ascending: false })
@@ -691,10 +719,10 @@ export async function getSmartOrderHistory(
 
     const [productsRes, warehousesRes] = await Promise.all([
       productIds.length
-        ? supabase.from("products").select("id, name").in("id", productIds)
+        ? resolveDb().from("products").select("id, name").in("id", productIds)
         : Promise.resolve({ data: [] }),
       warehouseIds.length
-        ? supabase.from("warehouses").select("id, name").in("id", warehouseIds)
+        ? resolveDb().from("warehouses").select("id, name").in("id", warehouseIds)
         : Promise.resolve({ data: [] }),
     ])
 
@@ -738,7 +766,7 @@ export async function getSmartOrderHistory(
 export async function hasPendingTransferOrOrder(
   productId: number
 ): Promise<boolean> {
-  const { data: transfers } = await supabase
+  const { data: transfers } = await resolveDb()
     .from("stock_transfers")
     .select("id")
     .eq("product_id", productId)
@@ -747,7 +775,7 @@ export async function hasPendingTransferOrOrder(
 
   if (transfers && transfers.length > 0) return true
 
-  const { data: orders } = await supabase
+  const { data: orders } = await resolveDb()
     .from("purchase_orders")
     .select("id")
     .eq("product_id", productId)

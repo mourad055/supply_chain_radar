@@ -30,11 +30,30 @@ export async function signUp(
   password: string,
   fullName: string
 ) {
-  return supabase.auth.signUp({
+  const result = await supabase.auth.signUp({
     email,
     password,
     options: { data: { full_name: fullName } },
   })
+
+  // Filet de sécurité si le trigger SQL n'a pas créé le profil.
+  const user = result.data.user
+  if (!result.error && user) {
+    const { error: profileError } = await supabase.from("user_profiles").upsert(
+      {
+        id: user.id,
+        email: user.email ?? email,
+        full_name: fullName,
+        role: "operator",
+      },
+      { onConflict: "id" }
+    )
+    if (profileError) {
+      console.warn("[signUp] Profil non upserté:", profileError.message)
+    }
+  }
+
+  return result
 }
 
 export async function signOut() {

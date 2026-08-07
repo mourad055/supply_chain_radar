@@ -40,7 +40,7 @@ export const WAREHOUSES_GEO: WarehouseGeo[] = [
     criticalAlerts: 0,
     currentStock: 4200,
     capacity: 5000,
-    color: "#10B981",
+    color: "#067647",
   },
   {
     id: 2,
@@ -53,7 +53,7 @@ export const WAREHOUSES_GEO: WarehouseGeo[] = [
     criticalAlerts: 3,
     currentStock: 620,
     capacity: 3000,
-    color: "#EF4444",
+    color: "#B42318",
   },
   {
     id: 3,
@@ -66,7 +66,7 @@ export const WAREHOUSES_GEO: WarehouseGeo[] = [
     criticalAlerts: 1,
     currentStock: 1100,
     capacity: 2000,
-    color: "#F59E0B",
+    color: "#B54708",
   },
   {
     id: 4,
@@ -79,7 +79,7 @@ export const WAREHOUSES_GEO: WarehouseGeo[] = [
     criticalAlerts: 0,
     currentStock: 3800,
     capacity: 4000,
-    color: "#10B981",
+    color: "#067647",
   },
 ]
 

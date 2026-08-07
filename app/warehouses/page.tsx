@@ -58,9 +58,9 @@ const STATUS_LABEL: Record<Warehouse["status"], string> = {
 }
 
 function fillBarColor(rate: number): string {
-  if (rate < 20) return "bg-red-500"
-  if (rate <= 50) return "bg-amber-500"
-  return "bg-emerald-500"
+  if (rate < 20) return "bg-danger"
+  if (rate <= 50) return "bg-warning"
+  return "bg-success"
 }
 
 const FILTER_PILLS: { value: StatusFilter; label: string }[] = [
@@ -142,7 +142,7 @@ function WarehouseCard({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: index * 0.06 }}
       whileHover={{ y: -3, transition: { duration: 0.2 } }}
-      className="overflow-hidden rounded-xl bg-white ring-1 ring-gray-100 transition-all hover:shadow-md hover:ring-gray-200 dark:bg-gray-900 dark:ring-gray-800"
+      className="overflow-hidden rounded-xl bg-card ring-1 ring-border transition-all hover:shadow-md hover:ring-border dark:bg-card dark:ring-border"
     >
       <Link href={`/warehouses/${warehouse.id}`} className="block">
         <div className="relative h-28 overflow-hidden sm:h-36">
@@ -164,21 +164,21 @@ function WarehouseCard({
           </div>
         </div>
         <div className="px-4 pb-4 pt-4 sm:px-5 sm:pt-5">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+          <h3 className="text-base font-semibold text-foreground">
             {warehouse.name}
           </h3>
           <div className="mb-4 flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-gray-400" />
-            <span className="text-xs text-gray-500">{warehouse.location}</span>
+            <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-xs text-muted-foreground">{warehouse.location}</span>
           </div>
           <div>
             <div className="mb-1.5 flex justify-between text-xs">
-              <span className="text-gray-400">Remplissage</span>
-              <span className="font-semibold text-gray-700 dark:text-gray-300">
+              <span className="text-muted-foreground">Remplissage</span>
+              <span className="font-semibold text-foreground dark:text-muted-foreground">
                 {fillRate}%
               </span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+            <div className="h-2 overflow-hidden rounded-full bg-muted dark:bg-muted">
               <motion.div
                 className={cn("h-full rounded-full", fillBarColor(fillRate))}
                 initial={{ width: 0 }}
@@ -187,22 +187,22 @@ function WarehouseCard({
               />
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-gray-50 pt-4 dark:border-gray-800">
-            <div className="rounded-lg bg-gray-50 p-2 text-center dark:bg-gray-800/50">
-              <p className="text-sm font-semibold text-gray-900 dark:text-white">
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4 dark:border-border">
+            <div className="rounded-lg bg-muted p-2 text-center dark:bg-muted/50">
+              <p className="text-sm font-semibold text-foreground">
                 {warehouse.currentStock.toLocaleString("fr-FR")}
               </p>
-              <p className="text-xs text-gray-400">Stock</p>
+              <p className="text-xs text-muted-foreground">Stock</p>
             </div>
-            <div className="rounded-lg bg-gray-50 p-2 text-center dark:bg-gray-800/50">
-              <p className="text-sm font-semibold text-gray-900 dark:text-white">
+            <div className="rounded-lg bg-muted p-2 text-center dark:bg-muted/50">
+              <p className="text-sm font-semibold text-foreground">
                 {warehouse.capacity.toLocaleString("fr-FR")}
               </p>
-              <p className="text-xs text-gray-400">Capacité</p>
+              <p className="text-xs text-muted-foreground">Capacité</p>
             </div>
           </div>
           {alertCount > 0 ? (
-            <p className="mt-3 flex items-center gap-1 text-xs text-red-600">
+            <p className="mt-3 flex items-center gap-1 text-xs text-danger">
               <Bell className="h-3.5 w-3.5" />
               {alertCount} alerte{alertCount > 1 ? "s" : ""}
             </p>
@@ -210,12 +210,12 @@ function WarehouseCard({
         </div>
       </Link>
 
-      <div className="flex gap-2 border-t border-gray-50 px-4 py-3 sm:px-5 dark:border-gray-800">
+      <div className="flex gap-2 border-t border-border px-4 py-3 sm:px-5 dark:border-border">
         <button
           type="button"
           onClick={handleAnalyze}
           disabled={loading}
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gray-50 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 disabled:opacity-60 dark:bg-gray-800 dark:text-gray-300"
+          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-muted py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-60 dark:bg-muted dark:text-muted-foreground"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -229,7 +229,7 @@ function WarehouseCard({
             <button
               type="button"
               onClick={() => onEdit(warehouse)}
-              className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="rounded-lg p-2 text-muted-foreground hover:bg-muted dark:hover:bg-muted"
               aria-label="Modifier"
             >
               <Pencil className="h-4 w-4" />
@@ -237,7 +237,7 @@ function WarehouseCard({
             <button
               type="button"
               onClick={() => onDelete(warehouse)}
-              className="rounded-lg p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+              className="rounded-lg p-2 text-danger hover:bg-danger/10 dark:hover:bg-danger/10"
               aria-label="Supprimer"
             >
               <Trash2 className="h-4 w-4" />
@@ -247,7 +247,7 @@ function WarehouseCard({
       </div>
 
       {error ? (
-        <p className="px-5 pb-3 text-sm text-red-600">{error}</p>
+        <p className="px-5 pb-3 text-sm text-danger">{error}</p>
       ) : null}
       <AnimatePresence>
         {analysis ? (
@@ -257,7 +257,7 @@ function WarehouseCard({
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden px-5 pb-4"
           >
-            <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+            <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground dark:bg-muted dark:text-muted-foreground">
               {analysis.resume}
             </p>
           </motion.div>
@@ -408,27 +408,27 @@ export default function WarehousesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950">
-            <Building2 className="h-6 w-6 text-emerald-600" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 dark:bg-primary/15">
+            <Building2 className="h-6 w-6 text-primary" />
           </span>
           <div>
-            <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">
+            <h1 className="text-xl font-bold text-foreground sm:text-2xl text-foreground">
               Entrepôts
             </h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               {warehouses.length} site{warehouses.length !== 1 ? "s" : ""} actif
               {warehouses.length !== 1 ? "s" : ""}
             </p>
           </div>
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="hidden rounded-lg bg-gray-100 p-1 sm:flex dark:bg-gray-800">
+          <div className="hidden rounded-lg bg-muted p-1 sm:flex dark:bg-muted">
             <button
               type="button"
               onClick={() => setViewGrid(true)}
               className={cn(
                 "rounded-md p-2",
-                viewGrid ? "bg-white shadow-sm dark:bg-gray-900" : "text-gray-500"
+                viewGrid ? "bg-card shadow-sm dark:bg-card" : "text-muted-foreground"
               )}
               aria-label="Vue grille"
             >
@@ -439,7 +439,7 @@ export default function WarehousesPage() {
               onClick={() => setViewGrid(false)}
               className={cn(
                 "rounded-md p-2",
-                !viewGrid ? "bg-white shadow-sm dark:bg-gray-900" : "text-gray-500"
+                !viewGrid ? "bg-card shadow-sm dark:bg-card" : "text-muted-foreground"
               )}
               aria-label="Vue liste"
             >
@@ -450,7 +450,7 @@ export default function WarehousesPage() {
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-emerald-700 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors duration-150 hover:bg-primary/90 sm:w-auto"
             >
               <Plus className="h-4 w-4" />
               Ajouter
@@ -468,8 +468,8 @@ export default function WarehousesPage() {
             className={cn(
               "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150",
               statusFilter === pill.value
-                ? "bg-emerald-600 text-white"
-                : "text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground dark:hover:bg-muted"
             )}
           >
             {pill.label}
@@ -478,7 +478,7 @@ export default function WarehousesPage() {
       </div>
 
       {error ? (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+        <div className="rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger">
           {error}
         </div>
       ) : loading ? (
@@ -494,7 +494,7 @@ export default function WarehousesPage() {
               <button
                 type="button"
                 onClick={() => setCreateOpen(true)}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               >
                 <Plus className="h-4 w-4" />
                 Ajouter un entrepôt
@@ -543,21 +543,21 @@ export default function WarehousesPage() {
           {editTarget ? (
             <form onSubmit={handleEdit} className="flex flex-col gap-4">
               <div>
-                <label className="text-sm font-medium text-gray-700">Nom</label>
+                <label className="text-sm font-medium text-foreground">Nom</label>
                 <Input name="name" required defaultValue={editTarget.name} className="mt-1" />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700">Localisation</label>
+                <label className="text-sm font-medium text-foreground">Localisation</label>
                 <Input name="location" required defaultValue={editTarget.location} className="mt-1" />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700">Capacité</label>
+                <label className="text-sm font-medium text-foreground">Capacité</label>
                 <Input name="capacity" type="number" min={1} required defaultValue={editTarget.capacity} className="mt-1" />
               </div>
               <button
                 type="submit"
                 disabled={editing}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
               >
                 {editing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 Enregistrer
@@ -574,14 +574,14 @@ export default function WarehousesPage() {
         <DialogContent>
           {deleteTarget ? (
             <div className="flex flex-col gap-5">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Supprimer <strong>{deleteTarget.name}</strong> ?
               </p>
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(null)}
-                  className="flex-1 rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50"
+                  className="flex-1 rounded-lg bg-card px-4 py-2 text-sm font-medium text-foreground ring-1 ring-border hover:bg-muted"
                 >
                   Annuler
                 </button>
@@ -589,7 +589,7 @@ export default function WarehousesPage() {
                   type="button"
                   onClick={handleDelete}
                   disabled={deleting}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100 disabled:opacity-60"
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-danger/10 px-4 py-2 text-sm font-medium text-danger hover:bg-danger/15 disabled:opacity-60"
                 >
                   {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                   Supprimer
@@ -607,21 +607,21 @@ export default function WarehousesPage() {
         <DialogContent>
           <form onSubmit={handleCreate} className="flex flex-col gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-700">Nom</label>
+              <label className="text-sm font-medium text-foreground">Nom</label>
               <Input name="name" required placeholder="Ex: Douala Port" className="mt-1" />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700">Localisation</label>
+              <label className="text-sm font-medium text-foreground">Localisation</label>
               <Input name="location" required placeholder="Ex: Douala" className="mt-1" />
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700">Capacité</label>
+              <label className="text-sm font-medium text-foreground">Capacité</label>
               <Input name="capacity" type="number" min={1} required className="mt-1" />
             </div>
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
             >
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Créer l&apos;entrepôt

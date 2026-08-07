@@ -7,7 +7,7 @@ interface ScrLogoProps {
   className?: string
 }
 
-/** Logo radar Supply Chain Radar — emerald + points logistiques. */
+/** Logo radar Supply Chain Radar — violet (v8) + points logistiques. */
 export function ScrLogo({
   size = 40,
   showWordmark = false,
@@ -35,8 +35,8 @@ export function ScrLogo({
             y2="60"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="#10B981" />
-            <stop offset="1" stopColor="#047857" />
+            <stop stopColor="#7C3AED" />
+            <stop offset="1" stopColor="#5B21B6" />
           </linearGradient>
           <linearGradient
             id="scr-logo-sweep"
@@ -46,17 +46,12 @@ export function ScrLogo({
             y2="32"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="#A7F3D0" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#A7F3D0" stopOpacity="0" />
+            <stop stopColor="#DDD6FE" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#DDD6FE" stopOpacity="0" />
           </linearGradient>
         </defs>
         <rect width="64" height="64" rx="16" fill="url(#scr-logo-bg)" />
-        <g
-          stroke="#ECFDF5"
-          strokeWidth="1.5"
-          fill="none"
-          opacity="0.5"
-        >
+        <g stroke="#F5F3FF" strokeWidth="1.5" fill="none" opacity="0.5">
           <circle cx="32" cy="32" r="10" />
           <circle cx="32" cy="32" r="18" />
           <circle cx="32" cy="32" r="26" />
@@ -66,18 +61,18 @@ export function ScrLogo({
           fill="url(#scr-logo-sweep)"
           opacity="0.55"
         />
-        <circle cx="32" cy="32" r="4" fill="#ECFDF5" />
-        <circle cx="46" cy="28" r="2.5" fill="#22D3EE" />
-        <circle cx="24" cy="38" r="2" fill="#F59E0B" />
-        <circle cx="38" cy="42" r="2" fill="#6EE7B7" />
-        <circle cx="20" cy="24" r="1.8" fill="#ECFDF5" />
+        <circle cx="32" cy="32" r="4" fill="#F5F3FF" />
+        <circle cx="46" cy="28" r="2.5" fill="#C4B5FD" />
+        <circle cx="24" cy="38" r="2" fill="#FBBF24" />
+        <circle cx="38" cy="42" r="2" fill="#34D399" />
+        <circle cx="20" cy="24" r="1.8" fill="#F5F3FF" />
       </svg>
       {showWordmark ? (
         <div className={cn("min-w-0", wordmarkClassName)}>
-          <p className="truncate text-sm font-semibold leading-tight text-gray-900 dark:text-white">
+          <p className="truncate text-sm font-semibold leading-tight text-foreground">
             Supply Chain Radar
           </p>
-          <p className="truncate text-[10px] font-medium uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <p className="truncate text-[10px] font-medium uppercase tracking-wider text-primary">
             Supervision logistique
           </p>
         </div>

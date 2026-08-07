@@ -36,10 +36,10 @@ export function RadarLabelsOverlay({
             className={cn(
               "pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2",
               "rounded-md px-2 py-0.5 font-mono text-[11px] transition-all",
-              "border border-cyan-500/30 bg-[#020B18]/80 text-cyan-300 backdrop-blur-sm",
-              "hover:border-cyan-400/60 hover:text-cyan-200",
+              "border border-primary/35 bg-[#0c0a12]/85 text-violet-200 backdrop-blur-sm",
+              "hover:border-primary/60 hover:text-violet-100",
               selected &&
-                "scale-110 border-cyan-400/80 text-cyan-100 shadow-[0_0_12px_rgba(34,211,238,0.35)]"
+                "scale-110 border-primary text-violet-50 shadow-[0_0_12px_rgba(139,92,246,0.45)]"
             )}
             onClick={() => onSelect(wh.id)}
           >

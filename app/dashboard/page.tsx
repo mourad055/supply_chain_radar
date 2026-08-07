@@ -51,7 +51,7 @@ const WarehouseStatusChart = dynamic(
 
 function ErrorBox({ message }: { message: string }) {
   return (
-    <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-600/20">
+    <div className="rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger ring-1 ring-danger/20">
       {message}
     </div>
   )
@@ -119,7 +119,7 @@ export default function DashboardPage() {
       key: "product",
       header: "Produit",
       cell: (row) => (
-        <span className="font-medium text-gray-900 dark:text-white">
+        <span className="font-medium text-foreground">
           {productNames.get(row.productId) ?? `#${row.productId}`}
         </span>
       ),
@@ -143,7 +143,7 @@ export default function DashboardPage() {
       header: "Date",
       hideBelow: "md",
       cell: (row) => (
-        <span className="text-gray-500">{formatDate(row.createdAt)}</span>
+        <span className="text-muted-foreground">{formatDate(row.createdAt)}</span>
       ),
     },
   ]
@@ -174,13 +174,16 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <div className="scr-page">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+            Espace pilotage
+          </p>
+          <h1 className="mt-1 text-xl font-bold text-foreground sm:text-2xl">
             Dashboard
           </h1>
-          <p className="mt-0.5 text-sm text-gray-500">
+          <p className="mt-0.5 text-sm text-muted-foreground">
             Supervision en temps réel — {todayLabel}
           </p>
         </div>
@@ -190,7 +193,7 @@ export default function DashboardPage() {
             type="button"
             onClick={handleExport}
             disabled={!kpis || exporting}
-            className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-200 transition-colors duration-150 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-900 dark:text-gray-300 dark:ring-gray-700 dark:hover:bg-gray-800"
+            className="scr-btn scr-btn--ghost disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             {exporting ? "Export…" : "Exporter"}
@@ -211,9 +214,10 @@ export default function DashboardPage() {
             title="Total Entrepôts"
             value={kpis.totalWarehouses}
             icon={Warehouse}
-            iconColor="text-emerald-600"
-            iconBg="bg-emerald-50 dark:bg-emerald-950"
+            iconColor="text-primary"
+            iconBg="bg-primary/10"
             trend={4}
+            href="/manage/warehouses"
           />
           <KpiCard
             compact
@@ -221,9 +225,10 @@ export default function DashboardPage() {
             title="Alertes Critiques"
             value={kpis.criticalAlerts}
             icon={AlertTriangle}
-            iconColor="text-red-600"
-            iconBg="bg-red-50 dark:bg-red-950"
+            iconColor="text-danger"
+            iconBg="bg-danger/10"
             trend={kpis.criticalAlerts > 0 ? -12 : 0}
+            href="/manage/alerts"
           />
           <KpiCard
             compact
@@ -231,9 +236,10 @@ export default function DashboardPage() {
             title="Total Produits"
             value={kpis.totalProducts}
             icon={Package}
-            iconColor="text-blue-600"
-            iconBg="bg-blue-50 dark:bg-blue-950"
+            iconColor="text-accent"
+            iconBg="bg-accent/10"
             trend={8}
+            href="/manage/products"
           />
           <KpiCard
             compact
@@ -242,9 +248,10 @@ export default function DashboardPage() {
             value={kpis.fillRate}
             suffix="%"
             icon={TrendingUp}
-            iconColor="text-amber-600"
-            iconBg="bg-amber-50 dark:bg-amber-950"
+            iconColor="text-warning"
+            iconBg="bg-warning/10"
             trend={2}
+            href="/manage/radar"
           />
         </div>
       )}
@@ -260,15 +267,15 @@ export default function DashboardPage() {
       <NetworkOverview warehouses={warehouses} />
 
       <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-5 lg:gap-5">
-        <div className="rounded-xl bg-white p-4 ring-1 ring-gray-100 sm:p-6 dark:bg-gray-900 dark:ring-gray-800 lg:col-span-3">
-          <h3 className="mb-4 text-base font-semibold text-gray-900 sm:text-lg dark:text-white">
+        <div className="scr-panel p-4 sm:p-6 lg:col-span-3">
+          <h3 className="mb-4 text-base font-semibold text-foreground sm:text-lg">
             Évolution des stocks
           </h3>
           <StockChart />
         </div>
 
-        <div className="rounded-xl bg-white p-4 ring-1 ring-gray-100 sm:p-6 dark:bg-gray-900 dark:ring-gray-800 lg:col-span-2">
-          <h3 className="mb-4 text-base font-semibold text-gray-900 sm:text-lg dark:text-white">
+        <div className="scr-panel p-4 sm:p-6 lg:col-span-2">
+          <h3 className="mb-4 text-base font-semibold text-foreground sm:text-lg">
             Statut des entrepôts
           </h3>
           <WarehouseStatusChart
@@ -295,8 +302,8 @@ export default function DashboardPage() {
               getRowKey={(row) => row.id}
               actions={
                 <Link
-                  href="/alerts"
-                  className="text-sm font-medium text-emerald-600 hover:text-emerald-700"
+                  href="/manage/alerts"
+                  className="text-sm font-medium text-primary hover:underline"
                 >
                   Voir tout
                 </Link>
@@ -305,8 +312,8 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className="rounded-xl bg-white p-4 ring-1 ring-gray-100 sm:p-6 dark:bg-gray-900 dark:ring-gray-800 lg:col-span-2">
-          <h3 className="text-base font-semibold text-gray-900 sm:text-lg dark:text-white">
+        <div className="scr-panel p-4 sm:p-6 lg:col-span-2">
+          <h3 className="text-base font-semibold text-foreground sm:text-lg">
             Activité récente
           </h3>
           <div className="mt-4">
@@ -315,34 +322,34 @@ export default function DashboardPage() {
                 {Array.from({ length: 5 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-14 animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800"
+                    className="h-14 animate-pulse rounded-lg bg-muted"
                   />
                 ))}
               </div>
             ) : movements.length === 0 ? (
-              <p className="py-8 text-center text-sm text-gray-400">
+              <p className="py-8 text-center text-sm text-muted-foreground">
                 Aucun mouvement récent.
               </p>
             ) : (
               movements.map((m) => (
                 <div
                   key={m.id}
-                  className="flex items-center gap-3 border-b border-gray-50 py-3 last:border-0 dark:border-gray-800"
+                  className="flex items-center gap-3 border-b border-border py-3 last:border-0"
                 >
                   {m.type === "in" ? (
-                    <ArrowDownCircle className="h-8 w-8 shrink-0 text-emerald-600" />
+                    <ArrowDownCircle className="h-8 w-8 shrink-0 text-success" />
                   ) : (
-                    <ArrowUpCircle className="h-8 w-8 shrink-0 text-red-500" />
+                    <ArrowUpCircle className="h-8 w-8 shrink-0 text-danger" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                    <p className="truncate text-sm font-medium text-foreground">
                       {m.productName ?? `Produit #${m.productId}`}
                     </p>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-muted-foreground">
                       {formatRelative(m.createdAt)}
                     </p>
                   </div>
-                  <span className="rounded-md bg-gray-50 px-2 py-1 font-mono text-xs text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                  <span className="rounded-md bg-muted px-2 py-1 font-mono text-xs text-foreground">
                     {m.type === "in" ? "+" : "-"}
                     {m.quantity}
                   </span>

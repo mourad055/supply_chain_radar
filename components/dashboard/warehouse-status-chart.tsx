@@ -7,15 +7,10 @@ import {
   Cell,
   Tooltip,
 } from "recharts"
+import { useThemeColors } from "@/lib/hooks/useThemeColors"
 import type { Warehouse } from "@/types"
 
 const PIE_HEIGHT = 220
-
-const STATUS_COLORS = {
-  nominal: "#10B981",
-  warning: "#F59E0B",
-  critical: "#EF4444",
-} as const
 
 const STATUS_LABELS = {
   nominal: "Nominal",
@@ -37,9 +32,9 @@ function CustomTooltip({ active, payload }: ChartTooltipProps) {
   if (!active || !payload?.length) return null
   const item = payload[0]
   return (
-    <div className="rounded-lg border border-gray-100 bg-white px-3 py-2 text-sm shadow-lg dark:border-gray-800 dark:bg-gray-900">
-      <p className="font-medium text-gray-900 dark:text-white">{item.name}</p>
-      <p className="text-gray-500">{item.value} entrepôt(s)</p>
+    <div className="rounded-lg border border-border bg-card px-3 py-2 text-sm shadow-[var(--shadow-card)]">
+      <p className="font-medium text-foreground">{item.name}</p>
+      <p className="text-muted-foreground">{item.value} entrepôt(s)</p>
     </div>
   )
 }
@@ -48,6 +43,18 @@ export function WarehouseStatusChart({
   warehouses,
   loading = false,
 }: WarehouseStatusChartProps) {
+  const colors = useThemeColors({
+    success: "--success",
+    warning: "--warning",
+    danger: "--danger",
+  })
+
+  const STATUS_COLORS = {
+    nominal: colors.success,
+    warning: colors.warning,
+    critical: colors.danger,
+  } as const
+
   const counts = {
     nominal: warehouses.filter((w) => w.status === "nominal").length,
     warning: warehouses.filter((w) => w.status === "warning").length,
@@ -79,14 +86,14 @@ export function WarehouseStatusChart({
   if (loading) {
     return (
       <div className="flex h-[220px] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       </div>
     )
   }
 
   if (total === 0) {
     return (
-      <p className="py-12 text-center text-sm text-gray-400">
+      <p className="py-12 text-center text-sm text-muted-foreground">
         Aucun entrepôt à afficher.
       </p>
     )
@@ -114,17 +121,15 @@ export function WarehouseStatusChart({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-3xl font-bold text-gray-900 dark:text-white">
-            {total}
-          </span>
-          <span className="text-xs text-gray-400">entrepôts</span>
+          <span className="text-3xl font-bold text-foreground">{total}</span>
+          <span className="text-xs text-muted-foreground">entrepôts</span>
         </div>
       </div>
       <ul className="mt-4 flex w-full flex-wrap justify-center gap-4">
         {(["nominal", "warning", "critical"] as const).map((status) => (
           <li
             key={status}
-            className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400"
+            className="flex items-center gap-2 text-xs text-muted-foreground"
           >
             <span
               className="size-2.5 rounded-full"

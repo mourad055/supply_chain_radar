@@ -1,13 +1,13 @@
 # Supply Chain Radar — Documentation
 
-**Version 6.0** · Hackathon J.U.I.N 2026 — ESTLC Ébolowa  
-Supervision logistique multi-entrepôts au Cameroun.
+**Version 7.0** · Hackathon J.U.I.N 2026 — ESTLC Ébolowa  
+Supervision logistique multi-entrepôts au Cameroun — **3 rôles × 3 interfaces**.
 
 ---
 
 ## Présentation
 
-Supply Chain Radar centralise la gestion de **4 entrepôts** (Douala, Yaoundé, Bafoussam, Garoua) : stocks, alertes, commandes fournisseurs, transferts internes et aide à la décision par IA. L’interface inclut un dashboard temps réel, un radar 3D synchronisé avec une carte, et un assistant conversationnel RADAR.
+Supply Chain Radar centralise la gestion de **4 entrepôts** (Douala, Yaoundé, Bafoussam, Garoua) : stocks, alertes, commandes fournisseurs, transferts internes et aide à la décision par IA. Depuis la **v7**, l’UI est cloisonnée par persona : **/ops** (opérateur), **/manage** (manager), **/admin** (administrateur).
 
 ---
 
@@ -92,7 +92,7 @@ Supply Chain Radar centralise la gestion de **4 entrepôts** (Douala, Yaoundé, 
 - Notifications temps réel (navbar)
 - Journal agent IA (`/agent-log`)
 - Page démo des 4 types IA (`/ai-showcase`)
-- Simulateur de crise (admin, développement)
+- Simulateur de crise (**admin uniquement**, FAB sur `/admin`)
 - Thème clair / sombre, mode hors-ligne partiel (cache)
 
 ---
@@ -102,28 +102,27 @@ Supply Chain Radar centralise la gestion de **4 entrepôts** (Douala, Yaoundé, 
 | Route | Contenu |
 |-------|---------|
 | `/` | Landing |
-| `/login` | Connexion |
-| `/dashboard` | Tableau de bord |
-| `/radar` | Radar 3D + carte |
-| `/warehouses` | Entrepôts |
-| `/products` | Produits |
-| `/orders` | Commandes + transferts |
-| `/suppliers` | Fournisseurs |
-| `/alerts` | Alertes |
-| `/users` | Utilisateurs (admin) |
-| `/agent-log` | Journal IA |
-| `/notifications` | Notifications |
-| `/ai-showcase` | Démo IA |
+| `/login` · `/register` | Auth |
+| `/ops` | Home opérations |
+| `/ops/alerts` · `/ops/radar` · `/ops/orders` · … | Écrans ops |
+| `/manage` | Home pilotage |
+| `/manage/dashboard` · `/manage/orders` · `/manage/suppliers` · … | Écrans manage |
+| `/admin` | Home gouvernance |
+| `/admin/users` · `/admin/settings` · `/admin/ai-showcase` · `/admin/agent-log` | Écrans admin |
+
+Les routes legacy (`/dashboard`, `/alerts`, `/users`…) **redirigent** vers l’espace du rôle.
 
 ---
 
-## Rôles
+## Espaces & rôles (v7)
 
-| Rôle | Accès |
-|------|--------|
-| **admin** | Complet (utilisateurs, suppression, simulateur) |
-| **manager** | Gestion opérationnelle (commandes, transferts, entrepôts) |
-| **operator** | Consultation et actions limitées |
+| Rôle | Home | Mission | Accès typique |
+|------|------|---------|---------------|
+| **operator** | `/ops` | Exécuter | Alertes, radar, commandes (lecture transferts), stocks |
+| **manager** | `/manage` | Piloter | Dashboard, transferts actionnables, fournisseurs, agent |
+| **admin** | `/admin` | Gouverner | Users, settings, AI showcase, agent-log, simulateur |
+
+RBAC : `lib/rbac.ts` + middleware. Comptes démo : `ops@scr.cm`, `manager@scr.cm`, `admin@scr.cm` (mdp `DemoScr2026!`). Seed : `npm run seed:demo:users`.
 
 ---
 
@@ -187,9 +186,13 @@ docs/          → documentation
 
 ## Liens utiles
 
-- Guide oral détaillé : `docs/GUIDE-PREPARATION-ORAL.md`
+- Roadmap rôles : `docs/ROADMAP-ROLES.md`
+- Checklist orale (3 personas) : `docs/CHECKLIST-ORALE-ROLES.md`
+- Playbook démo : `docs/DEMO-PLAYBOOK.md`
+- Guide oral technique : `docs/GUIDE-PREPARATION-ORAL.md`
+- Design : `DESIGN.md`
 - Contexte projet : `CONTEXT.md`
 
 ---
 
-*Supply Chain Radar v6.0 — Documentation synthétique*
+*Supply Chain Radar v7.0 — Documentation synthétique*
